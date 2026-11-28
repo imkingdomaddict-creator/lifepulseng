@@ -64,9 +64,15 @@
   .options-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 1.5rem; }
   .option-btn { background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px; padding: 14px 16px; font-size: 0.93rem; text-align: left; cursor: pointer; transition: all 0.15s; color: var(--text); display: flex; align-items: center; gap: 12px; width: 100%; }
   .opt-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; transition: all 0.15s; }
-  .option-btn.selected { border-color: var(--orange); background: var(--orange-light); }
+  .opt-box { width: 20px; height: 20px; border-radius: 5px; border: 2px solid var(--border); flex-shrink: 0; transition: all 0.15s; display: flex; align-items: center; justify-content: center; }
+  .opt-box svg { width: 12px; height: 12px; stroke: #fff; stroke-width: 3; fill: none; opacity: 0; transition: opacity 0.15s; }
+  .option-btn.selected { border-color: var(--purple); background: var(--purple-light); }
   .option-btn.selected .opt-dot { background: var(--orange); border-color: var(--orange); }
+  .option-btn.selected .opt-box { background: var(--purple); border-color: var(--purple); }
+  .option-btn.selected .opt-box svg { opacity: 1; }
   .option-btn:active { transform: scale(0.98); }
+  .multi-hint { font-size: 0.75rem; color: var(--purple); font-weight: 600; margin-bottom: 1rem; display: flex; align-items: center; gap: 5px; }
+  .multi-hint svg { width: 13px; height: 13px; stroke: var(--purple); stroke-width: 2; fill: none; }
   .styled-select { width: 100%; padding: 13px 14px; border: 1.5px solid var(--border); border-radius: 12px; font-size: 0.93rem; background: var(--surface); color: var(--text); appearance: none; cursor: pointer; margin-bottom: 1.5rem; }
   .styled-select:focus { outline: none; border-color: var(--orange); }
   .error-msg { font-size: 0.8rem; color: var(--danger); margin-bottom: 1rem; display: none; align-items: center; gap: 6px; }
@@ -110,12 +116,35 @@
   .ai-card-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; }
   .ai-card-title svg { width: 18px; height: 18px; stroke: var(--purple); stroke-width: 2; fill: none; }
   .ai-body { font-size: 0.92rem; line-height: 1.8; white-space: pre-wrap; color: var(--text); }
-  .ai-loading { display: flex; align-items: center; gap: 10px; color: var(--text-muted); font-size: 0.88rem; }
-  .dots { display: flex; gap: 5px; }
-  .dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--orange); animation: dp 1.2s infinite; display: inline-block; }
+  /* AI LOADING PROGRESS */
+  .ai-loading { display: flex; flex-direction: column; gap: 12px; padding: 8px 0; }
+  .ai-loading-top { display: flex; align-items: center; justify-content: space-between; }
+  .ai-loading-label { font-size: 0.88rem; color: var(--text-muted); display: flex; align-items: center; gap: 8px; }
+  .ai-loading-pct { font-size: 0.88rem; font-weight: 700; color: var(--purple); }
+  .ai-progress-track { height: 8px; background: var(--border); border-radius: 999px; overflow: hidden; }
+  .ai-progress-fill { height: 100%; border-radius: 999px; background: var(--grad); transition: width 0.4s ease; }
+  .ai-loading-sub { font-size: 0.78rem; color: var(--text-muted); }
+  .dots { display: inline-flex; gap: 4px; }
+  .dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); animation: dp 1.2s infinite; display: inline-block; }
   .dots span:nth-child(2) { animation-delay: 0.2s; }
   .dots span:nth-child(3) { animation-delay: 0.4s; }
   @keyframes dp { 0%,80%,100%{opacity:.2} 40%{opacity:1} }
+
+  /* DISCLAIMER */
+  .disclaimer-box { background: #F8F7FF; border: 1px solid #E5E0FF; border-radius: 12px; padding: 16px; margin-top: 1.5rem; font-size: 0.8rem; color: #55556B; line-height: 1.7; }
+  .disclaimer-box strong { color: var(--purple); display: block; margin-bottom: 4px; font-size: 0.85rem; }
+  .disclaimer-box .helplines { margin-top: 10px; padding-top: 10px; border-top: 1px solid #E5E0FF; }
+  .disclaimer-box .helpline-item { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 4px; }
+  .disclaimer-box .helpline-item svg { flex-shrink: 0; margin-top: 2px; width: 12px; height: 12px; stroke: var(--purple); stroke-width: 2; fill: none; }
+  .disclaimer-urgent { background: #fce8e8; border: 1px solid #fca5a5; border-radius: 10px; padding: 12px; margin-top: 10px; font-size: 0.8rem; color: #7f1d1d; line-height: 1.6; }
+  .disclaimer-urgent strong { color: var(--danger); }
+  @media (prefers-color-scheme: dark) {
+    .disclaimer-box { background: #1a1530; border-color: #3d2d6e; color: #a090cc; }
+    .disclaimer-box strong { color: #a78bfa; }
+    .disclaimer-box .helplines { border-color: #3d2d6e; }
+    .disclaimer-box .helpline-item svg { stroke: #a78bfa; }
+    .disclaimer-urgent { background: #2a0a0a; border-color: #7a2a2a; color: #fca5a5; }
+  }
   .retake-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; background: none; border: 2px solid var(--orange); color: var(--orange); padding: 14px; border-radius: 999px; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
   .retake-btn svg { width: 16px; height: 16px; stroke: var(--orange); stroke-width: 2.5; fill: none; }
   .footer { text-align: center; padding: 1.5rem; font-size: 0.75rem; color: var(--text-muted); border-top: 1px solid var(--border); margin-top: auto; }
@@ -167,6 +196,7 @@
   <symbol id="ico-bot" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16"/><line x1="16" y1="16" x2="16" y2="16"/></symbol>
   <symbol id="ico-alert-triangle" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
   <symbol id="ico-x-circle" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></symbol>
+  <symbol id="ico-phone" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.41 2 2 0 0 1 3.6 1.21h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6 6l.86-.86a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 21.73 16z"/></symbol>
 </svg>
 
 <!-- INTRO -->
@@ -308,16 +338,49 @@
     <p>Here's an honest look at where you are — and your next steps.</p>
   </div>
   <div class="results-body">
-    <div class="scores-grid" id="scores-grid"></div>
+    <!-- FEEDBACK FIRST -->
     <div class="ai-card">
       <div class="ai-card-title">
         <svg width="18" height="18"><use href="#ico-bot"/></svg>
         Your Personalised Feedback
       </div>
       <div class="ai-body" id="ai-body">
-        <div class="ai-loading"><div class="dots"><span></span><span></span><span></span></div> Generating your personalised feedback…</div>
+        <div class="ai-loading">
+          <div class="ai-loading-top">
+            <div class="ai-loading-label">
+              <div class="dots"><span></span><span></span><span></span></div>
+              Analysing your responses…
+            </div>
+            <div class="ai-loading-pct" id="ai-pct">0%</div>
+          </div>
+          <div class="ai-progress-track">
+            <div class="ai-progress-fill" id="ai-progress" style="width:0%"></div>
+          </div>
+          <div class="ai-loading-sub" id="ai-loading-sub">Please wait while we prepare your personalised wellness feedback…</div>
+        </div>
+      </div>
+
+      <!-- DISCLAIMER -->
+      <div class="disclaimer-box">
+        <strong>Important — Please Read</strong>
+        This feedback is for self-reflection and general guidance only. It is not medical, psychological, or financial advice, and it is not a diagnosis. If you are struggling, please speak to a professional, a trusted person, or call a helpline in Nigeria.
+        <div class="helplines">
+          <div style="font-weight:600;color:var(--purple);margin-bottom:6px">If you feel you may act on thoughts of harming yourself, please call for help immediately:</div>
+          <div class="helpline-item"><svg><use href="#ico-phone"/></svg> Safe Place Nigeria: <strong>0800 800 2000</strong> (toll-free, 24/7)</div>
+          <div class="helpline-item"><svg><use href="#ico-phone"/></svg> SURPIN: <strong>0800 078 7746</strong> (toll-free, 24/7)</div>
+          <div class="helpline-item"><svg><use href="#ico-phone"/></svg> Lagos Lifeline: <strong>0700 000 6463</strong> (24 hours)</div>
+          <div class="helpline-item"><svg><use href="#ico-phone"/></svg> Emergency: <strong>112</strong></div>
+        </div>
+        <div class="disclaimer-urgent">
+          <strong>You are not alone. Please reach out.</strong>
+        </div>
       </div>
     </div>
+
+    <!-- SCORES BELOW -->
+    <div style="font-size:0.9rem;font-weight:700;margin-bottom:10px;color:var(--text-muted)">Your domain scores</div>
+    <div class="scores-grid" id="scores-grid"></div>
+
     <button class="retake-btn" onclick="retake()">
       <svg width="16" height="16"><use href="#ico-rotate-ccw"/></svg>
       Retake assessment
@@ -344,7 +407,7 @@ const DOMAINS = [
       { id:"m1", type:"likert", text:"How often do you feel overwhelmed, anxious, or unable to cope with life?", hint:"Be honest — there are no wrong answers.", options:["Never","Rarely","Sometimes","Often","Always"], reverse:true },
       { id:"m2", type:"likert", text:"How well can you manage your emotions when things go wrong?", options:["Very poorly","Poorly","Fairly well","Well","Very well"], reverse:false },
       { id:"m3", type:"likert", text:"In the past month, how often did you feel hopeless or helpless about your future?", options:["Never","Rarely","Sometimes","Often","Always"], reverse:true },
-      { id:"m4", type:"select", text:"Have you experienced any of the following for more than 2 weeks?", hint:"Select the most significant one.", selectOptions:["None of these","Persistent sadness or low mood","Extreme worry or panic attacks","Loss of interest in things I used to enjoy","Difficulty sleeping most nights","Feeling disconnected from reality","Thoughts of harming myself"] }
+      { id:"m4", type:"select", text:"Have you experienced any of the following for more than 2 weeks?", hint:"Select up to 2 that apply to you.", selectOptions:["None of these","Persistent sadness or low mood","Extreme worry or panic attacks","Loss of interest in things I used to enjoy","Difficulty sleeping most nights","Feeling disconnected from reality","Thoughts of harming myself"] }
     ]
   },
   { id:"financial", icon:"ico-wallet", color:"linear-gradient(135deg,#f97316,#ef4444)", scoreColor:"#f97316",
@@ -461,7 +524,12 @@ function renderQuestion() {
   const q = ALL_QUESTIONS[currentQ];
   const domain = DOMAINS.find(d => d.id === q.domainId);
   const qStart = DOMAINS.slice(0, DOMAINS.indexOf(domain)).reduce((s, d) => s + d.questions.length, 0);
-  currentAnswer = answers[q.id]?.value ?? null;
+  // Restore answer — multi-select uses selectedIndices array
+  if (q.type === 'select' && answers[q.id]?.selectedIndices) {
+    currentAnswer = answers[q.id].selectedIndices;
+  } else {
+    currentAnswer = answers[q.id]?.value ?? null;
+  }
 
   document.getElementById('topbar-step').textContent = domain.title;
   const pct = Math.round((currentQ / TOTAL) * 100);
@@ -493,17 +561,51 @@ function renderQuestion() {
     });
     container.appendChild(list);
   } else {
-    const sel = document.createElement('select');
-    sel.className = 'styled-select';
-    sel.innerHTML = '<option value="">— Select an answer —</option>' +
-      q.selectOptions.map((o, i) => `<option value="${i}" ${currentAnswer === i ? 'selected' : ''}>${o}</option>`).join('');
-    sel.onchange = () => { currentAnswer = parseInt(sel.value); document.getElementById('error-msg').classList.remove('show'); };
-    container.appendChild(sel);
+    // Multi-select: allow up to 2 selections
+    // currentAnswer for multi is an array of selected indices
+    const selectedArr = Array.isArray(currentAnswer) ? currentAnswer : (currentAnswer !== null ? [currentAnswer] : []);
+
+    const hint = document.createElement('div');
+    hint.className = 'multi-hint';
+    hint.innerHTML = `<svg><use href="#ico-check-circle"/></svg> Select up to 2 that apply`;
+    container.appendChild(hint);
+
+    const list = document.createElement('div');
+    list.className = 'options-list';
+
+    q.selectOptions.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn' + (selectedArr.includes(i) ? ' selected' : '');
+      btn.innerHTML = `<div class="opt-box"><svg viewBox="0 0 12 12"><polyline points="1,6 4,9 11,2"/></svg></div><span>${opt}</span>`;
+      btn.onclick = () => {
+        const currentSel = Array.isArray(currentAnswer) ? [...currentAnswer] : (currentAnswer !== null ? [currentAnswer] : []);
+        if (currentSel.includes(i)) {
+          // Deselect
+          currentAnswer = currentSel.filter(x => x !== i);
+        } else if (currentSel.length < 2) {
+          // Select if under limit
+          currentAnswer = [...currentSel, i];
+        } else {
+          // At limit — deselect first selected and add new
+          currentAnswer = [currentSel[1], i];
+        }
+        // Update button styles
+        list.querySelectorAll('.option-btn').forEach((b, j) => {
+          const isSelected = Array.isArray(currentAnswer) && currentAnswer.includes(j);
+          b.classList.toggle('selected', isSelected);
+        });
+        document.getElementById('error-msg').classList.remove('show');
+      };
+      list.appendChild(btn);
+    });
+    container.appendChild(list);
   }
 }
 
 function nextQuestion() {
-  if (currentAnswer === null || currentAnswer === undefined || currentAnswer === '') {
+  const isEmpty = currentAnswer === null || currentAnswer === undefined || currentAnswer === '' ||
+    (Array.isArray(currentAnswer) && currentAnswer.length === 0);
+  if (isEmpty) {
     document.getElementById('error-msg').classList.add('show');
     return;
   }
@@ -515,9 +617,14 @@ function nextQuestion() {
     answers[q.id].reverse = q.reverse;
     answers[q.id].optCount = q.options.length;
   } else {
-    answers[q.id].label = q.selectOptions[currentAnswer];
+    // Multi-select: store array of selected values and labels
+    const selectedIndices = Array.isArray(currentAnswer) ? currentAnswer : [currentAnswer];
+    answers[q.id].label = selectedIndices.map(i => q.selectOptions[i]).join(', ');
+    answers[q.id].selectedIndices = selectedIndices;
     answers[q.id].isSelect = true;
     answers[q.id].optCount = q.selectOptions.length;
+    // Use first selection for scoring
+    answers[q.id].value = selectedIndices[0];
   }
   const isLastInDomain = currentQ + 1 >= TOTAL || ALL_QUESTIONS[currentQ + 1].domainId !== q.domainId;
   currentQ++; currentAnswer = null;
@@ -608,6 +715,16 @@ For each weak area, give exactly 2 practical Nigeria-appropriate actions. Keep e
 CLOSING WORD
 One warm sentence only.
 
+HARD SAFETY RULES — NEVER BREAK THESE:
+1. NEVER recommend borrowing money, loans, LAPO, FairMoney, Carbon, PalmPay loan, bank loan, or any loan app.
+2. NEVER mention gambling, betting, crypto, forex, or get-rich-quick schemes.
+3. NEVER give instructions or methods about suicide, self-harm, or harming others.
+4. NEVER say "there is no hope" or anything hopeless. Always give hope.
+5. NEVER give a medical diagnosis like "you have depression" or "you have anxiety disorder". Only say "your answers suggest you may be struggling in this area".
+6. NEVER prescribe medication, dosage, or specific drugs.
+7. If mental score is below 50, be extra warm and add: "You don't have to carry this alone. Please talk to someone you trust today."
+8. For low financial scores ONLY suggest: track expenses, cut one non-essential spending, save even small amounts, learn a free skill on YouTube, talk to a trusted mentor.
+
 Rules: second person (you/your), warm not clinical, NO preamble, NO reasoning, go straight to OVERALL PICTURE. Maximum 300 words total.`;
   return p;
 }
@@ -615,9 +732,9 @@ Rules: second person (you/your), warm not clinical, NO preamble, NO reasoning, g
 async function showResults() {
   const scores = {};
   DOMAINS.forEach(d => { scores[d.id] = scoreDomain(d.id); });
-
-  // Save anonymous scores to Supabase silently
   const overall = Math.round(DOMAINS.reduce((s, d) => s + scores[d.id], 0) / DOMAINS.length);
+
+  // Save scores silently
   fetch('/api/save', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -626,10 +743,12 @@ async function showResults() {
 
   showScreen('results-screen');
 
+  // Set greeting
   const greetingIcon = overall >= 75 ? 'ico-star' : overall >= 50 ? 'ico-trending-up' : 'ico-shield';
   const greetingText = overall >= 75 ? "You're living with real strength" : overall >= 50 ? "You're holding on — let's grow from here" : "You showed up honestly — that's already courage";
   document.getElementById('result-greeting').innerHTML = `${svg(greetingIcon, 24, '#fff')} ${greetingText}`;
 
+  // Render score cards
   const grid = document.getElementById('scores-grid');
   grid.innerHTML = '';
   DOMAINS.forEach(d => {
@@ -644,53 +763,76 @@ async function showResults() {
     grid.appendChild(card);
   });
 
+  // AI feedback with progress bar
   const aiBody = document.getElementById('ai-body');
+  const loadingMessages = [
+    'Analysing your responses…',
+    'Identifying your strengths…',
+    'Reviewing areas of concern…',
+    'Preparing practical next steps…',
+    'Finalising your feedback…',
+    'Almost ready…'
+  ];
+
+  // Animate progress bar
+  let progressVal = 0;
+  const progressInterval = setInterval(() => {
+    progressVal = Math.min(progressVal + Math.random() * 10, 88);
+    const pct = Math.round(progressVal);
+    const pctEl = document.getElementById('ai-pct');
+    const fillEl = document.getElementById('ai-progress');
+    const subEl = document.getElementById('ai-loading-sub');
+    if (pctEl) pctEl.textContent = pct + '%';
+    if (fillEl) fillEl.style.width = pct + '%';
+    if (subEl) subEl.textContent = loadingMessages[Math.min(Math.floor(pct / 15), loadingMessages.length - 1)];
+  }, 700);
+
   try {
     const res = await fetch('/api/feedback', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ messages: [{ role: 'user', content: buildPrompt(scores) }] })
     });
-    // Check for rate limit
+
+    clearInterval(progressInterval);
+
+    // Complete bar to 100%
+    const pctEl = document.getElementById('ai-pct');
+    const fillEl = document.getElementById('ai-progress');
+    if (pctEl) pctEl.textContent = '100%';
+    if (fillEl) fillEl.style.width = '100%';
+
     if (res.status === 429) {
-      const now = new Date();
-      const resetHour = new Date(now);
-      resetHour.setHours(now.getHours() + 5, 0, 0, 0);
-      const timeStr = resetHour.toLocaleTimeString('en-NG', { hour: '2-digit', minute: '2-digit' });
       aiBody.innerHTML = `<div style="background:#fff4ed;border:1px solid #fed7aa;border-radius:10px;padding:16px;font-size:0.88rem;line-height:1.7;color:#7c2d12">
         <strong style="font-size:1rem;color:#ea6c0a">Daily limit reached</strong><br><br>
-        LifePulse NG uses a free AI service that has a daily usage limit. It resets every few hours.<br><br>
-        <strong>Please come back around ${timeStr} to get your personalised feedback.</strong><br><br>
-        Your scores above are still accurate — save them for reference. The feedback will be waiting when you return.
+        LifePulse NG's free AI service has reached its daily limit. It resets at 1:00 AM.<br><br>
+        <strong>Please come back tomorrow after 1:00 AM to get your personalised feedback.</strong><br><br>
+        Your domain scores below are still accurate — take note of them.
       </div>`;
       return;
     }
 
     if (!res.ok) throw new Error('API error ' + res.status);
+
+    const data = await res.json();
+    const text = data.text || '';
+
+    // Typewriter reveal
     aiBody.textContent = '';
-    const reader = res.body.getReader();
-    const dec = new TextDecoder();
-    let buf = '';
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      buf += dec.decode(value, { stream: true });
-      const lines = buf.split('\n');
-      buf = lines.pop();
-      for (const line of lines) {
-        if (!line.startsWith('data: ')) continue;
-        const data = line.slice(6).trim();
-        if (data === '[DONE]') continue;
-        try {
-          const parsed = JSON.parse(data);
-          // Only show content, never reasoning/thinking text
-          const delta = parsed.choices?.[0]?.delta?.content;
-          if (delta) aiBody.textContent += delta;
-        } catch {}
+    let charIndex = 0;
+    const typeInterval = setInterval(() => {
+      if (charIndex < text.length) {
+        aiBody.textContent += text.slice(charIndex, charIndex + 4);
+        charIndex += 4;
+      } else {
+        aiBody.textContent = text;
+        clearInterval(typeInterval);
       }
-    }
+    }, 12);
+
   } catch (err) {
-    aiBody.innerHTML = `<div style="color:var(--danger);font-size:0.85rem"><strong>Feedback could not load.</strong><br>${err.message}<br><br>Please check your internet connection and try again.</div>`;
+    clearInterval(progressInterval);
+    aiBody.innerHTML = `<div style="color:var(--danger);font-size:0.85rem"><strong>Feedback could not load.</strong><br>${err.message}<br><br>Please check your connection and try again.</div>`;
   }
 }
 

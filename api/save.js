@@ -36,8 +36,7 @@ export default async function handler(req) {
     return new Response('Invalid JSON', { status: 400 });
   }
 
-  const { scores } = body;
-  if (!scores) return new Response('Missing scores', { status: 400 });
+  const { scores, debug } = body;
 
   const headers = {
     'apikey': supabaseKey,
@@ -47,54 +46,81 @@ export default async function handler(req) {
 
   const today = getWATDate();
 
-  // Check current count first
+  // Check current count
   const checkRes = await fetch(
     `${supabaseUrl}/rest/v1/daily_usage?date=eq.${today}&select=count`,
     { headers }
   );
+  const checkText = await checkRes.text();
   let currentCount = 0;
-  if (checkRes.ok) {
-    const rows = await checkRes.json();
+  try {
+    const rows = JSON.parse(checkText);
     currentCount = rows[0]?.count || 0;
-  }
+  } catch {}
 
-  if (currentCount >= DAILY_LIMIT) {
+  if (currentCount >= DAILY_LIMIT && !debug) {
     return new Response(JSON.stringify({ error: 'daily_limit_reached' }), {
       status: 429, headers: { 'Content-Type': 'application/json', ...cors }
     });
   }
 
-  // Save assessment scores
-  await fetch(`${supabaseUrl}/rest/v1/assessments`, {
-    method: 'POST',
-    headers: { ...headers, 'Prefer': 'return=minimal' },
-    body: JSON.stringify({
-      mental: scores.mental ?? null,
-      financial: scores.financial ?? null,
-      spiritual: scores.spiritual ?? null,
-      relational: scores.relational ?? null,
-      social: scores.social ?? null,
-      physical: scores.physical ?? null,
-      overall: scores.overall ?? null,
-    }),
-  });
+  // Save assessment scores (skip in debug mode)
+  let assessmentResult = 'skipped';
+  if (!debug && scores) {
+    const aRes = await fetch(`${supabaseUrl}/rest/v1/assessments`, {
+      method: 'POST',
+      headers: { ...headers, 'Prefer': 'return=minimal' },
+      body: JSON.stringify({
+        mental: scores.mental ?? null,
+        financial: scores.financial ?? null,
+        spiritual: scores.spiritual ?? null,
+        relational: scores.relational ?? null,
+        social: scores.social ?? null,
+        physical: scores.physical ?? null,
+        overall: scores.overall ?? null,
+      }),
+    });
+    assessmentResult = `${aRes.status}`;
+  }
 
-  // Atomically increment daily counter using SQL function
+  // Call RPC function
   const rpcRes = await fetch(`${supabaseUrl}/rest/v1/rpc/increment_daily_usage`, {
     method: 'POST',
     headers,
     body: JSON.stringify({ p_date: today }),
   });
+  const rpcText = await rpcRes.text();
 
+  // If RPC fails, fall back to manual upsert
   let newCount = currentCount + 1;
-  if (rpcRes.ok) {
-    const result = await rpcRes.json();
-    newCount = result || newCount;
+  if (!rpcRes.ok) {
+    // Fallback: try direct upsert
+    const upsertRes = await fetch(`${supabaseUrl}/rest/v1/daily_usage`, {
+      method: 'POST',
+      headers: { ...headers, 'Prefer': 'resolution=merge-duplicates,return=representation' },
+      body: JSON.stringify({ date: today, count: newCount }),
+    });
+    const upsertText = await upsertRes.text();
+
+    return new Response(JSON.stringify({
+      ok: false,
+      rpcStatus: rpcRes.status,
+      rpcError: rpcText,
+      upsertStatus: upsertRes.status,
+      upsertResult: upsertText,
+      assessmentResult,
+      today,
+      currentCount,
+    }), { headers: { 'Content-Type': 'application/json', ...cors } });
   }
+
+  try { newCount = parseInt(rpcText) || newCount; } catch {}
 
   return new Response(JSON.stringify({
     ok: true,
     count: newCount,
-    limit: DAILY_LIMIT
+    limit: DAILY_LIMIT,
+    assessmentResult,
+    rpcStatus: rpcRes.status,
   }), { headers: { 'Content-Type': 'application/json', ...cors } });
 }

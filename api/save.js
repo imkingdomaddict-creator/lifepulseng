@@ -43,7 +43,6 @@ export default async function handler(req) {
     'apikey': supabaseKey,
     'Authorization': `Bearer ${supabaseKey}`,
     'Content-Type': 'application/json',
-    'Prefer': 'return=minimal',
   };
 
   const today = getWATDate();
@@ -68,7 +67,7 @@ export default async function handler(req) {
   // Save assessment scores
   await fetch(`${supabaseUrl}/rest/v1/assessments`, {
     method: 'POST',
-    headers,
+    headers: { ...headers, 'Prefer': 'return=minimal' },
     body: JSON.stringify({
       mental: scores.mental ?? null,
       financial: scores.financial ?? null,
@@ -80,14 +79,22 @@ export default async function handler(req) {
     }),
   });
 
-  // Upsert daily counter
-  await fetch(`${supabaseUrl}/rest/v1/daily_usage`, {
+  // Atomically increment daily counter using SQL function
+  const rpcRes = await fetch(`${supabaseUrl}/rest/v1/rpc/increment_daily_usage`, {
     method: 'POST',
-    headers: { ...headers, 'Prefer': 'resolution=merge-duplicates' },
-    body: JSON.stringify({ date: today, count: currentCount + 1 }),
+    headers,
+    body: JSON.stringify({ p_date: today }),
   });
 
-  return new Response(JSON.stringify({ ok: true, count: currentCount + 1, limit: DAILY_LIMIT }), {
-    headers: { 'Content-Type': 'application/json', ...cors }
-  });
+  let newCount = currentCount + 1;
+  if (rpcRes.ok) {
+    const result = await rpcRes.json();
+    newCount = result || newCount;
+  }
+
+  return new Response(JSON.stringify({
+    ok: true,
+    count: newCount,
+    limit: DAILY_LIMIT
+  }), { headers: { 'Content-Type': 'application/json', ...cors } });
 }

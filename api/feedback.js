@@ -15,10 +15,16 @@ const BANNED_PHRASES = [
 
 // ── FREE MODEL FALLBACK CHAIN (tried in order) ──
 const FREE_MODELS = [
-  'nvidia/llama-3.1-nemotron-nano-8b-instruct:free',
-  'meta-llama/llama-3.1-8b-instruct:free',
-  'mistralai/mistral-7b-instruct:free',
-  'google/gemma-3-4b-it:free',
+  'nvidia/nemotron-3-ultra-550b-a55b:free',       // most capable — try first
+  'nvidia/nemotron-3.5-lightning:free',
+  'nvidia/nemotron-3.5-super-vl:free',
+  'google/gemma-4-31b-it:free',
+  'google/gemma-4-26b-a4b-it:free',
+  'liquid/lfm-3-1.7b:free',
+  'recursive/flint-v1.0:free',
+  'baidu/ernie-5.5-flash-preview:free',
+  'particle-ai/particle-1:free',
+  'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
 ];
 
 const SAFE_FALLBACK = `OVERALL PICTURE

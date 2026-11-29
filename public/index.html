@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LifePulse NG — Know your mental health. Know your next step.</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
   :root {
     --orange: #f97316; --orange-dark: #ea6c0a; --orange-light: #fff4ed;
@@ -139,6 +140,27 @@
 
   .retake-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; background: none; border: 2px solid var(--orange); color: var(--orange); padding: 14px; border-radius: 999px; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
   .retake-btn svg { width: 16px; height: 16px; stroke: var(--orange); stroke-width: 2.5; fill: none; }
+  .download-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; background: var(--grad); color: #fff; border: none; padding: 15px; border-radius: 999px; font-size: 0.95rem; font-weight: 700; cursor: pointer; margin-bottom: 12px; }
+  .download-btn svg { width: 16px; height: 16px; stroke: #fff; stroke-width: 2.5; fill: none; }
+  .download-btn:disabled { background: #ccc; cursor: not-allowed; }
+  .buttons-wrap { display: flex; flex-direction: column; gap: 0; margin-top: 1.5rem; }
+
+  /* SHARE POPUP */
+  .share-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 100; display: none; align-items: flex-end; justify-content: center; }
+  .share-overlay.show { display: flex; }
+  .share-sheet { background: #fff; border-radius: 20px 20px 0 0; padding: 1.5rem 1.5rem 2.5rem; width: 100%; max-width: 500px; animation: slideUp 0.3s ease; }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .share-sheet-handle { width: 40px; height: 4px; background: var(--border); border-radius: 999px; margin: 0 auto 1.25rem; }
+  .share-sheet-icon { width: 56px; height: 56px; border-radius: 50%; background: var(--grad); display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; }
+  .share-sheet-icon svg { width: 26px; height: 26px; stroke: #fff; stroke-width: 2; fill: none; }
+  .share-sheet-title { font-size: 1.1rem; font-weight: 800; text-align: center; margin-bottom: 0.5rem; color: var(--text); }
+  .share-sheet-sub { font-size: 0.88rem; color: var(--text-muted); text-align: center; line-height: 1.6; margin-bottom: 1.5rem; }
+  .share-sheet-sub strong { color: var(--purple); }
+  .share-wa-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; background: #25D366; color: #fff; border: none; padding: 14px; border-radius: 999px; font-size: 0.95rem; font-weight: 700; cursor: pointer; margin-bottom: 10px; }
+  .share-wa-btn svg { width: 20px; height: 20px; fill: #fff; }
+  .share-copy-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; background: none; border: 1.5px solid var(--border); color: var(--text); padding: 13px; border-radius: 999px; font-size: 0.9rem; font-weight: 600; cursor: pointer; margin-bottom: 10px; }
+  .share-copy-btn svg { width: 16px; height: 16px; stroke: var(--text-muted); stroke-width: 2; fill: none; }
+  .share-dismiss { display: block; width: 100%; background: none; border: none; color: var(--text-muted); font-size: 0.85rem; cursor: pointer; padding: 8px; text-align: center; }
   .footer { text-align: center; padding: 1.5rem; font-size: 0.75rem; color: var(--text-muted); border-top: 1px solid var(--border); margin-top: auto; }
 
   /* DAILY COUNTER */
@@ -185,6 +207,8 @@
   <symbol id="ico-bot" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16"/><line x1="16" y1="16" x2="16" y2="16"/></symbol>
   <symbol id="ico-alert-triangle" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
   <symbol id="ico-x-circle" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></symbol>
+  <symbol id="ico-copy" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="ico-download" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
   <symbol id="ico-phone" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.41 2 2 0 0 1 3.6 1.21h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6 6l.86-.86a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 21.73 16z"/></symbol>
 </svg>
 
@@ -369,12 +393,42 @@
     <div style="font-size:0.9rem;font-weight:700;margin-bottom:10px;color:var(--text-muted)">Your domain scores</div>
     <div class="scores-grid" id="scores-grid"></div>
 
-    <button class="retake-btn" onclick="retake()">
-      <svg width="16" height="16"><use href="#ico-rotate-ccw"/></svg>
-      Retake assessment
-    </button>
+    <div class="buttons-wrap">
+      <button class="download-btn" id="download-btn" onclick="downloadPDF()" disabled>
+        <svg width="16" height="16"><use href="#ico-download"/></svg>
+        Download Results as PDF
+      </button>
+      <button class="retake-btn" onclick="retake()">
+        <svg width="16" height="16"><use href="#ico-rotate-ccw"/></svg>
+        Retake assessment
+      </button>
+    </div>
   </div>
   <div class="footer">&copy; 2025 LifePulse NG. All rights reserved.<br>Built by <strong>Temitope Adekunle</strong></div>
+</div>
+
+<!-- SHARE POPUP -->
+<div class="share-overlay" id="share-overlay" onclick="handleOverlayClick(event)">
+  <div class="share-sheet" id="share-sheet">
+    <div class="share-sheet-handle"></div>
+    <div class="share-sheet-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+    </div>
+    <div class="share-sheet-title">You just took a brave step 💚</div>
+    <div class="share-sheet-sub">
+      Know someone who might be struggling?<br>
+      <strong>Share LifePulse NG with them</strong> — it's free, private, and could make a real difference.
+    </div>
+    <button class="share-wa-btn" onclick="shareWhatsApp()">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Share on WhatsApp
+    </button>
+    <button class="share-copy-btn" id="copy-btn" onclick="copyLink()">
+      <svg width="16" height="16"><use href="#ico-copy"/></svg>
+      Copy link
+    </button>
+    <button class="share-dismiss" onclick="closeShareSheet()">Maybe later</button>
+  </div>
 </div>
 
 <script>
@@ -479,6 +533,7 @@ const ALL_QUESTIONS = [];
 DOMAINS.forEach(d => d.questions.forEach(q => ALL_QUESTIONS.push({ ...q, domainId: d.id })));
 const TOTAL = ALL_QUESTIONS.length;
 let currentQ = 0, answers = {}, currentAnswer = null;
+let lastScores = {}, lastFeedback = '', lastOverall = 0;
 
 function svg(id, size=18, stroke='currentColor') {
   return `<svg width="${size}" height="${size}" style="stroke:${stroke};fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle"><use href="#${id}"/></svg>`;
@@ -736,6 +791,10 @@ async function showResults() {
   DOMAINS.forEach(d => { scores[d.id] = scoreDomain(d.id); });
   const overall = Math.round(DOMAINS.reduce((s, d) => s + scores[d.id], 0) / DOMAINS.length);
 
+  // Store for PDF
+  lastScores = scores;
+  lastOverall = overall;
+
   // Save scores silently
   fetch('/api/save', {
     method: 'POST',
@@ -819,6 +878,9 @@ async function showResults() {
     const data = await res.json();
     const text = data.text || '';
 
+    // Store feedback for PDF
+    lastFeedback = text;
+
     // Typewriter reveal
     aiBody.textContent = '';
     let charIndex = 0;
@@ -829,6 +891,9 @@ async function showResults() {
       } else {
         aiBody.textContent = text;
         clearInterval(typeInterval);
+        // Enable download button once feedback is fully loaded
+        const dlBtn = document.getElementById('download-btn');
+        if (dlBtn) dlBtn.disabled = false;
       }
     }, 12);
 
@@ -838,8 +903,177 @@ async function showResults() {
   }
 }
 
+function downloadPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const pageW = 210, pageH = 297, margin = 18, lineW = pageW - margin * 2;
+  let y = 20;
+
+  const orange = [249, 115, 22];
+  const purple = [124, 58, 237];
+  const dark = [26, 26, 26];
+  const muted = [102, 102, 102];
+  const border = [229, 229, 229];
+
+  function checkPage(needed = 10) {
+    if (y + needed > pageH - 20) { doc.addPage(); y = 20; }
+  }
+
+  function drawBar(x, barY, width, pct, color) {
+    doc.setFillColor(...border);
+    doc.roundedRect(x, barY, width, 3, 1.5, 1.5, 'F');
+    doc.setFillColor(...color);
+    doc.roundedRect(x, barY, width * (pct / 100), 3, 1.5, 1.5, 'F');
+  }
+
+  // ── HEADER ──
+  doc.setFillColor(...orange);
+  doc.rect(0, 0, pageW, 32, 'F');
+  doc.setFillColor(...purple);
+  doc.rect(pageW * 0.6, 0, pageW * 0.4, 32, 'F');
+
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(18);
+  doc.text('LifePulse NG', margin, 13);
+  doc.setFontSize(9);
+  doc.setFont('helvetica', 'normal');
+  doc.text('Know your mental health. Know your next step.', margin, 20);
+  doc.text(`Assessment Date: ${new Date().toLocaleDateString('en-NG', { day:'numeric', month:'long', year:'numeric' })}`, margin, 27);
+  y = 42;
+
+  // ── OVERALL SCORE ──
+  const overallColor = lastOverall >= 75 ? [22, 163, 74] : lastOverall >= 50 ? [249, 115, 22] : [220, 38, 38];
+  doc.setFillColor(250, 250, 250);
+  doc.roundedRect(margin, y, lineW, 20, 3, 3, 'F');
+  doc.setDrawColor(...border);
+  doc.roundedRect(margin, y, lineW, 20, 3, 3, 'S');
+  doc.setTextColor(...dark);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(11);
+  doc.text('Overall Wellness Score', margin + 6, y + 8);
+  doc.setTextColor(...overallColor);
+  doc.setFontSize(16);
+  doc.text(`${lastOverall}/100`, pageW - margin - 25, y + 10);
+  drawBar(margin + 6, y + 13, lineW - 32, lastOverall, overallColor);
+  y += 28;
+
+  // ── DOMAIN SCORES ──
+  doc.setTextColor(...dark);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(12);
+  doc.text('Your Domain Scores', margin, y);
+  y += 7;
+
+  const domainMeta = [
+    { id:'mental',     label:'Mental & Emotional',  color:[99,102,241] },
+    { id:'financial',  label:'Financial',            color:[249,115,22] },
+    { id:'spiritual',  label:'Spiritual',            color:[245,158,11] },
+    { id:'relational', label:'Relational',           color:[236,72,153] },
+    { id:'social',     label:'Social',               color:[59,130,246] },
+    { id:'physical',   label:'Physical',             color:[16,185,129] },
+  ];
+
+  domainMeta.forEach(d => {
+    checkPage(14);
+    const sc = lastScores[d.id] || 0;
+    const col = sc >= 75 ? [22,163,74] : sc >= 50 ? [249,115,22] : [220,38,38];
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(...muted);
+    doc.text(d.label, margin, y + 4);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(...col);
+    doc.text(`${sc}/100`, pageW - margin - 15, y + 4);
+    drawBar(margin, y + 6, lineW, sc, col);
+    y += 13;
+  });
+
+  y += 4;
+
+  // ── PERSONALISED FEEDBACK ──
+  checkPage(20);
+  doc.setFillColor(...purple);
+  doc.rect(margin, y, 2, 8, 'F');
+  doc.setTextColor(...dark);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(12);
+  doc.text('Your Personalised Feedback', margin + 6, y + 6);
+  y += 14;
+
+  if (lastFeedback) {
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(...dark);
+    const lines = doc.splitTextToSize(lastFeedback, lineW);
+    lines.forEach(line => {
+      checkPage(6);
+      // Bold section headers
+      const isHeader = ['OVERALL PICTURE','STRENGTHS','NEEDS ATTENTION','NEXT STEPS','CLOSING WORD'].some(h => line.trim().startsWith(h));
+      if (isHeader) {
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(...purple);
+      } else {
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(...dark);
+      }
+      doc.text(line, margin, y);
+      y += 5;
+    });
+  }
+
+  y += 6;
+
+  // ── DISCLAIMER ──
+  checkPage(50);
+  doc.setFillColor(248, 247, 255);
+  const disclaimerH = 55;
+  doc.roundedRect(margin, y, lineW, disclaimerH, 3, 3, 'F');
+  doc.setDrawColor(...purple);
+  doc.roundedRect(margin, y, lineW, disclaimerH, 3, 3, 'S');
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9);
+  doc.setTextColor(...purple);
+  doc.text('Important — Please Read', margin + 5, y + 7);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+  doc.setTextColor(85, 85, 107);
+  const disclaimer = 'This feedback is for self-reflection and general guidance only. It is not medical, psychological, or financial advice, and it is not a diagnosis. If you are struggling, please speak to a professional or a trusted person.';
+  const dLines = doc.splitTextToSize(disclaimer, lineW - 10);
+  dLines.forEach((line, i) => { doc.text(line, margin + 5, y + 14 + i * 5); });
+
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(220, 38, 38);
+  doc.text('If you may act on thoughts of harming yourself, call immediately:', margin + 5, y + 32);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(85, 85, 107);
+  doc.text('• Safe Place Nigeria: 0800 800 2000 (toll-free, 24/7)', margin + 5, y + 38);
+  doc.text('• SURPIN: 0800 078 7746 (toll-free, 24/7)', margin + 5, y + 43);
+  doc.text('• Emergency: 112', margin + 5, y + 48);
+  y += disclaimerH + 8;
+
+  // ── FOOTER ──
+  checkPage(14);
+  doc.setDrawColor(...border);
+  doc.line(margin, y, pageW - margin, y);
+  y += 6;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+  doc.setTextColor(...muted);
+  doc.text('© 2025 LifePulse NG  |  Built by Temitope Adekunle  |  lifepulseng.vercel.app', margin, y);
+  doc.text('You are not alone. Please reach out.', pageW - margin - 55, y);
+
+  // Save
+  doc.save(`LifePulse-NG-Results-${new Date().toISOString().slice(0,10)}.pdf`);
+}
+
 function retake() {
   answers = {}; currentQ = 0; currentAnswer = null;
+  lastScores = {}; lastFeedback = ''; lastOverall = 0;
+  const dlBtn = document.getElementById('download-btn');
+  if (dlBtn) dlBtn.disabled = true;
   showScreen('intro');
   loadLimit();
 }

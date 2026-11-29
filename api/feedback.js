@@ -93,21 +93,34 @@ export default async function handler(req) {
     });
   }
 
-  const upstream = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${apiKey}`,
-      'HTTP-Referer': 'https://lifepulseng.vercel.app',
-      'X-Title': 'LifePulse NG',
-    },
-    body: JSON.stringify({
-      model: 'nvidia/nemotron-3-ultra-550b-a55b:free',
-      max_tokens: 4000,
-      stream: false,
-      messages: body.messages,
-    }),
-  });
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 25000); // 25 second timeout
+
+  let upstream;
+  try {
+    upstream = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST',
+      signal: controller.signal,
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`,
+        'HTTP-Referer': 'https://lifepulseng.vercel.app',
+        'X-Title': 'LifePulse NG',
+      },
+      body: JSON.stringify({
+        model: 'nvidia/nemotron-3.5-super-vl-253b-a22b:free',
+        max_tokens: 1500,
+        stream: false,
+        messages: body.messages,
+      }),
+    });
+  } catch (err) {
+    clearTimeout(timeout);
+    return new Response(JSON.stringify({ text: SAFE_FALLBACK }), {
+      headers: { 'Content-Type': 'application/json', ...cors }
+    });
+  }
+  clearTimeout(timeout);
 
   if (!upstream.ok) {
     if (upstream.status === 429) {

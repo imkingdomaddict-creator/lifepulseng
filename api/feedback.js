@@ -15,16 +15,16 @@ const BANNED_PHRASES = [
 
 // ── FREE MODEL FALLBACK CHAIN (tried in order) ──
 const FREE_MODELS = [
-  'liquid/lfm-3-1.7b:free',                             // smallest — fastest response
-  'baidu/ernie-5.5-flash-preview:free',                 // flash model — built for speed
-  'google/gemma-4-26b-a4b-it:free',                     // mid-size Google model
-  'google/gemma-4-31b-it:free',                         // slightly larger Google model
-  'nvidia/nemotron-3.5-lightning:free',                 // lightning = fast
+  'nvidia/nemotron-3.5-super-vl:free',                  // 64K output — highest of all
+  'nvidia/nemotron-3.5-lightning:free',                 // large output, fast
+  'nvidia/nemotron-3-ultra-550b-a55b:free',             // large output, most capable
+  'google/gemma-4-31b-it:free',                         // 32K output, strong model
+  'google/gemma-4-26b-a4b-it:free',                     // 32K output, slightly smaller
+  'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free', // reasoning model
+  'baidu/ernie-5.5-flash-preview:free',                 // flash — fast but lower output
   'recursive/flint-v1.0:free',
   'particle-ai/particle-1:free',
-  'nvidia/nemotron-3.5-super-vl:free',
-  'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
-  'nvidia/nemotron-3-ultra-550b-a55b:free',             // largest — slowest, last resort
+  'liquid/lfm-3-1.7b:free',                             // tiny model — last resort
 ];
 
 const SAFE_FALLBACK = `OVERALL PICTURE
@@ -95,7 +95,7 @@ async function tryModel(model, messages, apiKey, signal) {
       },
       body: JSON.stringify({
         model,
-        max_tokens: 1500,
+        max_tokens: 4000,
         stream: false,
         messages,
       }),

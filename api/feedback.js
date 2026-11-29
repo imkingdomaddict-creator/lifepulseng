@@ -15,16 +15,16 @@ const BANNED_PHRASES = [
 
 // ── FREE MODEL FALLBACK CHAIN (tried in order) ──
 const FREE_MODELS = [
-  'nvidia/nemotron-3-ultra-550b-a55b:free',       // most capable — try first
-  'nvidia/nemotron-3.5-lightning:free',
-  'nvidia/nemotron-3.5-super-vl:free',
-  'google/gemma-4-31b-it:free',
-  'google/gemma-4-26b-a4b-it:free',
-  'liquid/lfm-3-1.7b:free',
+  'liquid/lfm-3-1.7b:free',                             // smallest — fastest response
+  'baidu/ernie-5.5-flash-preview:free',                 // flash model — built for speed
+  'google/gemma-4-26b-a4b-it:free',                     // mid-size Google model
+  'google/gemma-4-31b-it:free',                         // slightly larger Google model
+  'nvidia/nemotron-3.5-lightning:free',                 // lightning = fast
   'recursive/flint-v1.0:free',
-  'baidu/ernie-5.5-flash-preview:free',
   'particle-ai/particle-1:free',
+  'nvidia/nemotron-3.5-super-vl:free',
   'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
+  'nvidia/nemotron-3-ultra-550b-a55b:free',             // largest — slowest, last resort
 ];
 
 const SAFE_FALLBACK = `OVERALL PICTURE
@@ -84,7 +84,7 @@ function applySafetyFilters(text) {
 // ── Try a single model, return { text } on success or null on failure ──
 async function tryModel(model, messages, apiKey) {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 20000); // 20s per model
+  const timeout = setTimeout(() => controller.abort(), 8000); // 8s per model
 
   try {
     const upstream = await fetch('https://openrouter.ai/api/v1/chat/completions', {

@@ -81,15 +81,12 @@ function applySafetyFilters(text) {
   return text;
 }
 
-// ── Try a single model, return { text } on success or null on failure ──
-async function tryModel(model, messages, apiKey) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 8000); // 8s per model
-
+// ── Try a single model, return text on success or null on failure ──
+async function tryModel(model, messages, apiKey, signal) {
   try {
     const upstream = await fetch('https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST',
-      signal: controller.signal,
+      signal,
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${apiKey}`,
@@ -104,12 +101,6 @@ async function tryModel(model, messages, apiKey) {
       }),
     });
 
-    clearTimeout(timeout);
-
-    // Rate limited — signal caller to skip to next model
-    if (upstream.status === 429) return null;
-
-    // Any other non-ok response — skip to next model
     if (!upstream.ok) return null;
 
     const data = await upstream.json();
@@ -118,9 +109,34 @@ async function tryModel(model, messages, apiKey) {
 
     return text;
   } catch {
-    clearTimeout(timeout);
-    return null; // timeout or network error — try next model
+    return null;
   }
+}
+
+// ── Race all models in parallel — first valid response wins ──
+async function raceModels(models, messages, apiKey) {
+  const controller = new AbortController();
+  const globalTimeout = setTimeout(() => controller.abort(), 20000); // 20s total
+
+  return new Promise((resolve) => {
+    let settled = false;
+    let pending = models.length;
+
+    models.forEach((model) => {
+      tryModel(model, messages, apiKey, controller.signal).then((text) => {
+        pending--;
+        if (text && !settled) {
+          settled = true;
+          clearTimeout(globalTimeout);
+          controller.abort(); // cancel remaining requests
+          resolve(text);
+        } else if (pending === 0 && !settled) {
+          clearTimeout(globalTimeout);
+          resolve(null); // all failed
+        }
+      });
+    });
+  });
 }
 
 export default async function handler(req) {
@@ -151,12 +167,8 @@ export default async function handler(req) {
     });
   }
 
-  // ── Try each free model in order until one succeeds ──
-  let rawText = null;
-  for (const model of FREE_MODELS) {
-    rawText = await tryModel(model, body.messages, apiKey);
-    if (rawText) break; // got a response — stop trying
-  }
+  // ── Race all models in parallel — fastest valid response wins ──
+  const rawText = await raceModels(FREE_MODELS, body.messages, apiKey);
 
   // ── All models failed — use static safe fallback ──
   const text = rawText ? applySafetyFilters(rawText) : SAFE_FALLBACK;

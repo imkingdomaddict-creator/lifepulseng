@@ -12,9 +12,7 @@
     --text: #1a1a1a; --text-muted: #666; --border: #e5e5e5;
     --surface: #fff; --bg: #fafafa; --danger: #dc2626; --radius: 14px;
   }
-  @media (prefers-color-scheme: dark) {
-    :root { --text:#f0f0f0; --text-muted:#999; --border:#2a2a2a; --surface:#1a1a1a; --bg:#111; --orange-light:#2a1500; --purple-light:#1a0a2e; }
-  }
+
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
   .screen { display: none; min-height: 100vh; }
@@ -36,7 +34,7 @@
   .notice { background: #F8F7FF; border: 1px solid #E5E0FF; border-radius: 10px; padding: 12px 14px; font-size: 0.8rem; color: #55556B; line-height: 1.6; margin-bottom: 1.75rem; display: flex; gap: 10px; align-items: flex-start; }
   .notice svg { flex-shrink: 0; margin-top: 1px; stroke: var(--purple); width: 16px; height: 16px; stroke-width: 2; fill: none; }
   .notice strong { color: var(--purple); }
-  @media (prefers-color-scheme: dark) { .notice { background:#1a1530; border-color:#3d2d6e; color:#a090cc; } .notice strong { color:#a78bfa; } .notice svg { stroke:#a78bfa; } }
+
   .age-badge { display: inline-flex; align-items: center; gap: 6px; background: var(--purple-light); color: var(--purple); border-radius: 999px; padding: 5px 14px; font-size: 0.8rem; font-weight: 600; margin-bottom: 1.5rem; }
   .age-badge svg { width: 14px; height: 14px; stroke: var(--purple); stroke-width: 2; fill: none; }
   .btn-primary { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; background: var(--grad); color: #fff; border: none; padding: 16px; border-radius: 999px; font-size: 1rem; font-weight: 700; cursor: pointer; }
@@ -138,13 +136,7 @@
   .disclaimer-box .helpline-item svg { flex-shrink: 0; margin-top: 2px; width: 12px; height: 12px; stroke: var(--purple); stroke-width: 2; fill: none; }
   .disclaimer-urgent { background: #fce8e8; border: 1px solid #fca5a5; border-radius: 10px; padding: 12px; margin-top: 10px; font-size: 0.8rem; color: #7f1d1d; line-height: 1.6; }
   .disclaimer-urgent strong { color: var(--danger); }
-  @media (prefers-color-scheme: dark) {
-    .disclaimer-box { background: #1a1530; border-color: #3d2d6e; color: #a090cc; }
-    .disclaimer-box strong { color: #a78bfa; }
-    .disclaimer-box .helplines { border-color: #3d2d6e; }
-    .disclaimer-box .helpline-item svg { stroke: #a78bfa; }
-    .disclaimer-urgent { background: #2a0a0a; border-color: #7a2a2a; color: #fca5a5; }
-  }
+
   .retake-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; background: none; border: 2px solid var(--orange); color: var(--orange); padding: 14px; border-radius: 999px; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
   .retake-btn svg { width: 16px; height: 16px; stroke: var(--orange); stroke-width: 2.5; fill: none; }
   .footer { text-align: center; padding: 1.5rem; font-size: 0.75rem; color: var(--text-muted); border-top: 1px solid var(--border); margin-top: auto; }
@@ -164,10 +156,7 @@
   .blocked-box svg { width: 36px; height: 36px; stroke: var(--orange); stroke-width: 1.5; fill: none; margin-bottom: 10px; }
   .blocked-title { font-size: 1rem; font-weight: 700; color: var(--orange-dark); margin-bottom: 6px; }
   .blocked-sub { font-size: 0.85rem; color: #7c4a00; line-height: 1.6; }
-  @media (prefers-color-scheme: dark) {
-    .blocked-box { background: #2a1200; border-color: #7c3a00; }
-    .blocked-sub { color: #fbbf7a; }
-  }
+
 
   /* AI BODY — scrollable, any length */
   .ai-body { font-size: 0.92rem; line-height: 1.8; white-space: pre-wrap; color: var(--text); word-break: break-word; overflow-wrap: break-word; }
@@ -259,7 +248,7 @@
     <div class="blocked-box" id="blocked-box" style="display:none">
       <svg width="36" height="36"><use href="#ico-alert-circle"/></svg>
       <div class="blocked-title">Today's limit reached</div>
-      <div class="blocked-sub" id="blocked-msg">All 50 assessments for today have been used. LifePulse NG uses a free AI service with a daily limit. Come back tomorrow after 1:00 AM to take your assessment.</div>
+      <div class="blocked-sub" id="blocked-msg">All 50 assessments for today have been used. LifePulse NG uses a free AI service with a daily limit. Come back tomorrow after 1:00 AM. If you need urgent support, call Safe Place Nigeria: 0800 800 2000 (toll-free, 24/7) or SURPIN: 0800 078 7746 (toll-free, 24/7).</div>
     </div>
 
     <div class="notice">
@@ -271,7 +260,7 @@
       <svg width="18" height="18"><use href="#ico-arrow-right"/></svg>
     </button>
   </div>
-  <div class="footer">&copy; 2025 LifePulse NG. All rights reserved.</div>
+  <div class="footer">&copy; 2025 LifePulse NG. All rights reserved.<br>Built by <strong>Temitope Adekunle</strong></div>
 </div>
 
 <!-- QUESTION SCREEN -->
@@ -368,7 +357,6 @@
           <div style="font-weight:600;color:var(--purple);margin-bottom:6px">If you feel you may act on thoughts of harming yourself, please call for help immediately:</div>
           <div class="helpline-item"><svg><use href="#ico-phone"/></svg> Safe Place Nigeria: <strong>0800 800 2000</strong> (toll-free, 24/7)</div>
           <div class="helpline-item"><svg><use href="#ico-phone"/></svg> SURPIN: <strong>0800 078 7746</strong> (toll-free, 24/7)</div>
-          <div class="helpline-item"><svg><use href="#ico-phone"/></svg> Lagos Lifeline: <strong>0700 000 6463</strong> (24 hours)</div>
           <div class="helpline-item"><svg><use href="#ico-phone"/></svg> Emergency: <strong>112</strong></div>
         </div>
         <div class="disclaimer-urgent">
@@ -386,7 +374,7 @@
       Retake assessment
     </button>
   </div>
-  <div class="footer">&copy; 2025 LifePulse NG. All rights reserved.</div>
+  <div class="footer">&copy; 2025 LifePulse NG. All rights reserved.<br>Built by <strong>Temitope Adekunle</strong></div>
 </div>
 
 <script>
@@ -573,22 +561,34 @@ function renderQuestion() {
     const list = document.createElement('div');
     list.className = 'options-list';
 
+    const NONE_INDEX = 0; // "None of these" is always first option
+
     q.selectOptions.forEach((opt, i) => {
       const btn = document.createElement('button');
       btn.className = 'option-btn' + (selectedArr.includes(i) ? ' selected' : '');
       btn.innerHTML = `<div class="opt-box"><svg viewBox="0 0 12 12"><polyline points="1,6 4,9 11,2"/></svg></div><span>${opt}</span>`;
       btn.onclick = () => {
         const currentSel = Array.isArray(currentAnswer) ? [...currentAnswer] : (currentAnswer !== null ? [currentAnswer] : []);
-        if (currentSel.includes(i)) {
-          // Deselect
-          currentAnswer = currentSel.filter(x => x !== i);
-        } else if (currentSel.length < 2) {
-          // Select if under limit
-          currentAnswer = [...currentSel, i];
+
+        if (i === NONE_INDEX) {
+          // Tapping "None of these" — select it alone, clear everything else
+          currentAnswer = currentSel.includes(NONE_INDEX) ? [] : [NONE_INDEX];
         } else {
-          // At limit — deselect first selected and add new
-          currentAnswer = [currentSel[1], i];
+          // Tapping any other option — remove "None of these" if selected
+          let newSel = currentSel.filter(x => x !== NONE_INDEX);
+          if (newSel.includes(i)) {
+            // Deselect this option
+            newSel = newSel.filter(x => x !== i);
+          } else if (newSel.length < 2) {
+            // Add if under limit
+            newSel = [...newSel, i];
+          } else {
+            // At limit — replace oldest
+            newSel = [newSel[1], i];
+          }
+          currentAnswer = newSel;
         }
+
         // Update button styles
         list.querySelectorAll('.option-btn').forEach((b, j) => {
           const isSelected = Array.isArray(currentAnswer) && currentAnswer.includes(j);
@@ -722,8 +722,10 @@ HARD SAFETY RULES — NEVER BREAK THESE:
 4. NEVER say "there is no hope" or anything hopeless. Always give hope.
 5. NEVER give a medical diagnosis like "you have depression" or "you have anxiety disorder". Only say "your answers suggest you may be struggling in this area".
 6. NEVER prescribe medication, dosage, or specific drugs.
-7. If mental score is below 50, be extra warm and add: "You don't have to carry this alone. Please talk to someone you trust today."
-8. For low financial scores ONLY suggest: track expenses, cut one non-essential spending, save even small amounts, learn a free skill on YouTube, talk to a trusted mentor.
+7. NEVER write Lagos Lifeline. It does not exist. Do not mention it.
+8. PHONE NUMBERS: You may ONLY write these exact numbers, copied exactly: "0800 800 2000" for Safe Place Nigeria, or "0800 078 7746" for SURPIN, or "112" for Emergency. Do NOT invent any other number. Do NOT write USSD codes like *702# or any *xxx# code. Do NOT write any other Nigerian phone number.
+9. If mental score is below 50, be extra warm and add: "You don't have to carry this alone. Please talk to someone you trust today."
+10. For low financial scores ONLY suggest: track expenses, cut one non-essential spending, save even small amounts, learn a free skill on YouTube, talk to a trusted mentor.
 
 Rules: second person (you/your), warm not clinical, NO preamble, NO reasoning, go straight to OVERALL PICTURE. Maximum 300 words total.`;
   return p;

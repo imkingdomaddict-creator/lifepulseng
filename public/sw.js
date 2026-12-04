@@ -6,7 +6,7 @@ self.addEventListener('push', e => {
   const data = e.data?.json() || {};
   e.waitUntil(
     self.registration.showNotification(data.title || 'LifePulse NG 🌿', {
-      body: data.body || 'Care to shar a bit of your day with me? 😌',
+      body: data.body || 'Care to share a bit of your day with me? 😌',
       icon: '/icon-192.png',
       badge: '/icon-192.png',
       tag: 'daily-pulse',

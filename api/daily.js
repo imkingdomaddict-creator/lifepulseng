@@ -7,7 +7,7 @@ const BANNED_PHRASES = [
   'lapo', 'borrow a loan', 'take a loan', 'loan app', 'fairmoney', 'carbon loan',
   'palmpay loan', 'betting', 'gamble', 'gambling', 'crypto', 'forex',
   'kill yourself', 'end it all', 'how to commit suicide', 'how to harm yourself',
-  'there is no hope', 'you shou end it', 'lagos lifeline'
+  'there is no hope', 'you should end it', 'lagos lifeline'
 ];
 
 const SAFE_FALLBACK = `TODAY'S REFLECTION

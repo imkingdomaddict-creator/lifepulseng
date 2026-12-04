@@ -40,73 +40,12 @@ function sanitize(text) {
   ).filter((s, i, arr) => s !== SAFE_HELPLINE || arr[i - 1] !== SAFE_HELPLINE).join(' ');
 }
 
-// ── FREE MODEL FALLBACK CHAIN (parallel race) ──
-const FREE_MODELS = [
-  'nvidia/nemotron-3.5-super-vl:free',                  // 64K output — highest of all
-  'nvidia/nemotron-3.5-lightning:free',                 // large output, fast
-  'nvidia/nemotron-3-ultra-550b-a55b:free',             // large output, most capable
-  'google/gemma-4-31b-it:free',                         // 32K output, strong model
-  'google/gemma-4-26b-a4b-it:free',                     // 32K output, slightly smaller
-  'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free', // reasoning model
-  'baidu/ernie-5.5-flash-preview:free',                 // flash — fast
-  'recursive/flint-v1.0:free',
-  'particle-ai/particle-1:free',
-  'liquid/lfm-3-1.7b:free',                             // tiny model — last resort
+const MODELS = [
+  'nvidia/nemotron-3.5-lightning:free',
+  'nvidia/nemotron-3-ultra-550b-a55b:free',
+  'baidu/ernie-5.5-flash-preview:free',
+  'liquid/lfm3-1.7b:free',
 ];
-
-async function tryModel(model, prompt, apiKey, signal) {
-  try {
-    const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST',
-      signal,
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${apiKey}`,
-        'HTTP-Referer': 'https://lifepulseng.vercel.app',
-        'X-Title': 'LifePulse NG',
-      },
-      body: JSON.stringify({
-        model,
-        max_tokens: 4000,
-        stream: false,
-        messages: [{ role: 'user', content: prompt }],
-      }),
-    });
-    if (!res.ok) return null;
-    const data = await res.json();
-    const text = data.choices?.[0]?.message?.content;
-    if (!text) return null;
-    return text;
-  } catch {
-    return null;
-  }
-}
-
-// ── Race all models in parallel — first valid response wins ──
-async function raceModels(models, prompt, apiKey) {
-  const controller = new AbortController();
-  const globalTimeout = setTimeout(() => controller.abort(), 20000);
-
-  return new Promise((resolve) => {
-    let settled = false;
-    let pending = models.length;
-
-    models.forEach((model) => {
-      tryModel(model, prompt, apiKey, controller.signal).then((text) => {
-        pending--;
-        if (text && !settled) {
-          settled = true;
-          clearTimeout(globalTimeout);
-          controller.abort();
-          resolve(text);
-        } else if (pending === 0 && !settled) {
-          clearTimeout(globalTimeout);
-          resolve(null);
-        }
-      });
-    });
-  });
-}
 
 export default async function handler(req) {
   const cors = {
@@ -116,7 +55,7 @@ export default async function handler(req) {
   };
 
   if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
-  if (req.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: cors });
+  if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
 
   const apiKey = process.env.OPENROUTER_API_KEY;
   if (!apiKey) return new Response(JSON.stringify({ text: SAFE_FALLBACK }), {
@@ -125,11 +64,11 @@ export default async function handler(req) {
 
   let body;
   try { body = await req.json(); } catch {
-    return new Response('Invalid JSON', { status: 400, headers: cors });
+    return new Response('Invalid JSON', { status: 400 });
   }
 
   const { answers } = body;
-  if (!answers) return new Response('Missing answers', { status: 400, headers: cors });
+  if (!answers) return new Response('Missing answers', { status: 400 });
 
   const prompt = `You are a warm, emotionally intelligent Nigerian wellness companion. A Nigerian adult has just completed their Daily Pulse check-in — a brief daily reflection covering 6 areas of their life. Your job is to give them a personalised daily growth response that makes them feel genuinely heard, reflects their specific answers, and sets them up for a better tomorrow.
 
@@ -168,16 +107,53 @@ HARD RULES:
 6. If any answer suggests serious distress or self-harm, be extra warm and add the helpline numbers.
 7. Total length: 300-400 words. No preamble, go straight to TODAY'S REFLECTION.`;
 
-  // ── Race all models in parallel ──
-  const rawText = await raceModels(FREE_MODELS, prompt, apiKey);
-  let text = rawText || SAFE_FALLBACK;
-
-  if (rawText) {
-    const lower = text.toLowerCase();
-    const hasBanned = BANNED_PHRASES.some(p => lower.includes(p));
-    if (hasBanned) text = SAFE_FALLBACK;
-    else text = sanitize(text);
+  async function tryModel(model) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 25000);
+    try {
+      const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        signal: controller.signal,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${apiKey}`,
+          'HTTP-Referer': 'https://lifepulseng.vercel.app',
+          'X-Title': 'LifePulse NG',
+        },
+        body: JSON.stringify({
+          model,
+          max_tokens: 1500,
+          stream: false,
+          messages: [{ role: 'user', content: prompt }],
+        }),
+      });
+      clearTimeout(timeout);
+      return res;
+    } catch { clearTimeout(timeout); return null; }
   }
+
+  let upstream = null;
+  for (const model of MODELS) {
+    const res = await tryModel(model);
+    if (res && res.ok) { upstream = res; break; }
+    if (res && res.status === 429) {
+      return new Response(JSON.stringify({ error: 'rate_limit' }), {
+        status: 429, headers: { 'Content-Type': 'application/json', ...cors }
+      });
+    }
+  }
+
+  if (!upstream) return new Response(JSON.stringify({ text: SAFE_FALLBACK }), {
+    headers: { 'Content-Type': 'application/json', ...cors }
+  });
+
+  const data = await upstream.json();
+  let text = data.choices?.[0]?.message?.content || SAFE_FALLBACK;
+
+  const lower = text.toLowerCase();
+  const hasBanned = BANNED_PHRASES.some(p => lower.includes(p));
+  if (hasBanned) text = SAFE_FALLBACK;
+  else text = sanitize(text);
 
   return new Response(JSON.stringify({ text }), {
     headers: { 'Content-Type': 'application/json', ...cors }

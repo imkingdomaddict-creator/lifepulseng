@@ -42,6 +42,96 @@
   .btn-primary svg { width: 18px; height: 18px; stroke: #fff; stroke-width: 2.5; fill: none; }
   .btn-primary:active { opacity: 0.9; transform: scale(0.98); }
 
+  /* STREAK */
+  .streak-bar { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: space-between; }
+  .streak-left { display: flex; align-items: center; gap: 10px; }
+  .streak-fire { font-size: 1.6rem; line-height: 1; }
+  .streak-count { font-size: 1.3rem; font-weight: 800; color: var(--orange); }
+  .streak-label { font-size: 0.75rem; color: var(--text-muted); margin-top: 1px; }
+  .streak-status { font-size: 0.75rem; color: var(--text-muted); text-align: right; max-width: 120px; line-height: 1.4; }
+  .streak-status.at-risk { color: var(--danger); font-weight: 600; }
+
+  /* DAILY PULSE SECTION ON HOMEPAGE */
+  .dp-section { background: linear-gradient(135deg, #fff4ed, #f3f0ff); border: 1px solid #e5d5ff; border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem; }
+  .dp-section-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--purple); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 6px; }
+  .dp-section-label svg { width: 12px; height: 12px; stroke: var(--purple); stroke-width: 2; fill: none; }
+  .dp-section-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 0.4rem; }
+  .dp-section-sub { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem; line-height: 1.5; }
+  .dp-done-badge { display: inline-flex; align-items: center; gap: 6px; background: #e8f5ee; color: #16a34a; border-radius: 999px; padding: 5px 14px; font-size: 0.8rem; font-weight: 600; margin-bottom: 1rem; }
+
+  /* DIVIDER */
+  .section-divider { display: flex; align-items: center; gap: 12px; margin: 1.5rem 0; }
+  .section-divider-line { flex: 1; height: 1px; background: var(--border); }
+  .section-divider-text { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; white-space: nowrap; }
+
+  /* DAILY PULSE SCREEN */
+  .dp-topbar { background: linear-gradient(135deg, #f97316, #7c3aed); padding: 1rem 1.25rem; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20; }
+  .dp-topbar-logo { font-size: 1rem; font-weight: 800; color: #fff; }
+  .dp-topbar-step { font-size: 0.78rem; color: rgba(255,255,255,0.8); }
+  .dp-container { flex: 1; padding: 1.5rem 1.25rem 2rem; max-width: 600px; margin: 0 auto; width: 100%; }
+  .dp-welcome { text-align: center; padding: 1rem 0 1.5rem; }
+  .dp-welcome-emoji { font-size: 2.5rem; margin-bottom: 0.75rem; }
+  .dp-welcome-title { font-size: 1.3rem; font-weight: 800; margin-bottom: 0.4rem; }
+  .dp-welcome-sub { font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; }
+  .dp-question-wrap { margin-bottom: 1.5rem; }
+  .dp-q-label { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.6rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .dp-q-label svg { width: 14px; height: 14px; stroke-width: 2; fill: none; }
+  .dp-q-text { font-size: 1rem; font-weight: 600; line-height: 1.55; margin-bottom: 0.75rem; color: var(--text); }
+  .dp-textarea { width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 12px; font-size: 0.93rem; font-family: inherit; background: var(--surface); color: var(--text); resize: none; min-height: 90px; line-height: 1.6; transition: border-color 0.15s; }
+  .dp-textarea:focus { outline: none; border-color: var(--purple); }
+  .dp-textarea::placeholder { color: #bbb; }
+  .dp-char-hint { font-size: 0.72rem; color: var(--text-muted); text-align: right; margin-top: 4px; }
+  .dp-progress-dots { display: flex; gap: 6px; justify-content: center; margin-bottom: 1.5rem; }
+  .dp-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); transition: background 0.2s; }
+  .dp-dot.done { background: var(--orange); }
+  .dp-dot.current { background: var(--purple); }
+
+  /* DAILY PULSE RESULTS */
+  .dp-result-hero { background: var(--grad); padding: 2rem 1.5rem; text-align: center; color: #fff; }
+  .dp-result-hero h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: 0.4rem; }
+  .dp-result-hero p { font-size: 0.85rem; opacity: 0.88; }
+  .dp-result-body { padding: 1.5rem 1.25rem 2rem; max-width: 600px; margin: 0 auto; width: 100%; }
+  .dp-streak-updated { background: #fff4ed; border: 1px solid #fed7aa; border-radius: 10px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; margin-bottom: 1.25rem; }
+  .dp-streak-updated .fire { font-size: 1.5rem; }
+  .dp-streak-updated-text { font-size: 0.88rem; font-weight: 600; color: var(--orange-dark); }
+  .dp-streak-updated-sub { font-size: 0.75rem; color: var(--text-muted); }
+
+  /* NOTIFICATION SETUP */
+  .notif-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; margin-bottom: 1.25rem; }
+  .notif-card-title { font-size: 0.9rem; font-weight: 700; margin-bottom: 0.4rem; display: flex; align-items: center; gap: 8px; }
+  .notif-card-title svg { width: 16px; height: 16px; stroke: var(--purple); stroke-width: 2; fill: none; }
+  .notif-card-sub { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem; line-height: 1.5; }
+  .notif-time-wrap { display: flex; gap: 10px; align-items: center; }
+  .notif-time-input { flex: 1; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 0.95rem; background: var(--surface); color: var(--text); }
+  .notif-time-input:focus { outline: none; border-color: var(--purple); }
+  .notif-set-btn { background: var(--grad); color: #fff; border: none; padding: 10px 20px; border-radius: 10px; font-size: 0.88rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .notif-set-btn:disabled { background: #ccc; cursor: not-allowed; }
+  .notif-status { font-size: 0.78rem; margin-top: 8px; color: var(--text-muted); }
+  .notif-status.success { color: #16a34a; font-weight: 600; }
+
+  /* FULL ASSESSMENT PROMPT */
+  .assessment-prompt { background: var(--purple-light); border: 1px solid #d8b4fe; border-radius: 12px; padding: 1.25rem; margin-bottom: 1.25rem; text-align: center; }
+  .assessment-prompt-title { font-size: 0.95rem; font-weight: 700; color: var(--purple); margin-bottom: 0.4rem; }
+  .assessment-prompt-sub { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1rem; line-height: 1.5; }
+  .assessment-prompt-btns { display: flex; gap: 10px; }
+  .assessment-prompt-yes { flex: 1; background: var(--grad); color: #fff; border: none; padding: 12px; border-radius: 999px; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+  .assessment-prompt-no { flex: 1; background: none; border: 1.5px solid var(--border); color: var(--text-muted); padding: 12px; border-radius: 999px; font-size: 0.88rem; cursor: pointer; }
+
+  /* LIVE STATS */
+  .live-stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1rem; }
+  .live-stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: center; }
+  .live-stat-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px; }
+  .live-stat-num { font-size: 1.6rem; font-weight: 800; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .live-stat-label { font-size: 0.72rem; color: var(--text-muted); line-height: 1.4; margin-top: 2px; }
+
+  /* COMING SOON */
+  .coming-soon-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.5rem; }
+  .coming-soon-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .coming-soon-icon { font-size: 1.5rem; margin-bottom: 6px; }
+  .coming-soon-title { font-size: 0.88rem; font-weight: 700; margin-bottom: 4px; }
+  .coming-soon-sub { font-size: 0.75rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 8px; }
+  .coming-soon-badge { display: inline-block; background: var(--purple-light); color: var(--purple); border-radius: 999px; padding: 3px 10px; font-size: 0.7rem; font-weight: 700; }
+
   /* TOPBAR */
   .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0.9rem 1.25rem; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20; }
   .topbar-logo { font-size: 1rem; font-weight: 800; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
@@ -213,6 +303,7 @@
   <symbol id="ico-bot" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16"/><line x1="16" y1="16" x2="16" y2="16"/></symbol>
   <symbol id="ico-alert-triangle" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
   <symbol id="ico-x-circle" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></symbol>
+  <symbol id="ico-bell" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
   <symbol id="ico-copy" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
   <symbol id="ico-download" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
   <symbol id="ico-phone" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.41 2 2 0 0 1 3.6 1.21h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6 6l.86-.86a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 21.73 16z"/></symbol>
@@ -229,6 +320,43 @@
     <p class="intro-tagline">An honest, free wellness assessment covering every dimension of your life.</p>
   </div>
   <div class="intro-body">
+    <!-- STREAK BAR -->
+    <div class="streak-bar" id="streak-bar">
+      <div class="streak-left">
+        <div class="streak-fire">🔥</div>
+        <div>
+          <div class="streak-count" id="streak-count">0</div>
+          <div class="streak-label">day streak</div>
+        </div>
+      </div>
+      <div class="streak-status" id="streak-status">Start your streak today</div>
+    </div>
+
+    <!-- DAILY PULSE SECTION -->
+    <div class="dp-section" id="dp-home-section">
+      <div class="dp-section-label">
+        <svg width="12" height="12"><use href="#ico-activity"/></svg>
+        Daily Pulse
+      </div>
+      <div class="dp-section-title" id="dp-home-title">Care to share a bit of your day with me? 😌</div>
+      <div class="dp-section-sub" id="dp-home-sub">A 2-minute daily check-in across all 6 areas of your life. Build your streak and get personalised daily guidance.</div>
+      <div id="dp-done-state" style="display:none">
+        <div class="dp-done-badge">✓ Daily Pulse done for today</div>
+        <div style="font-size:0.8rem;color:var(--text-muted)">Come back tomorrow to keep your streak going 🔥</div>
+      </div>
+      <button class="btn-primary" id="dp-start-btn" onclick="startDailyPulse()" style="margin-top:0">
+        Start Daily Pulse
+        <svg width="18" height="18"><use href="#ico-arrow-right"/></svg>
+      </button>
+    </div>
+
+    <!-- DIVIDER -->
+    <div class="section-divider">
+      <div class="section-divider-line"></div>
+      <div class="section-divider-text">Monthly Full Assessment</div>
+      <div class="section-divider-line"></div>
+    </div>
+
     <div style="text-align:center;margin-bottom:1rem">
       <span class="age-badge">
         <svg width="14" height="14"><use href="#ico-user-check"/></svg>
@@ -288,6 +416,175 @@
     <button class="btn-primary" id="start-btn" onclick="startAssessment()">
       Start my assessment
       <svg width="18" height="18"><use href="#ico-arrow-right"/></svg>
+    </button>
+
+    <!-- LIVE ACTIVITY -->
+    <div class="section-divider" style="margin-top:2rem">
+      <div class="section-divider-line"></div>
+      <div class="section-divider-text">Live today</div>
+      <div class="section-divider-line"></div>
+    </div>
+    <div class="live-stats-grid">
+      <div class="live-stat-card">
+        <div class="live-stat-icon" style="background:linear-gradient(135deg,#f97316,#7c3aed)">
+          <svg width="18" height="18" style="stroke:#fff;fill:none;stroke-width:2"><use href="#ico-activity"/></svg>
+        </div>
+        <div class="live-stat-num" id="live-pulse-count">—</div>
+        <div class="live-stat-label">Daily Pulse check-ins today</div>
+      </div>
+      <div class="live-stat-card">
+        <div class="live-stat-icon" style="background:linear-gradient(135deg,#6366f1,#ec4899)">
+          <svg width="18" height="18" style="stroke:#fff;fill:none;stroke-width:2"><use href="#ico-brain"/></svg>
+        </div>
+        <div class="live-stat-num" id="live-assessment-count">—</div>
+        <div class="live-stat-label">Full assessments today</div>
+      </div>
+    </div>
+
+    <!-- COMING SOON -->
+    <div class="section-divider" style="margin-top:2rem">
+      <div class="section-divider-line"></div>
+      <div class="section-divider-text">Coming soon</div>
+      <div class="section-divider-line"></div>
+    </div>
+    <div class="coming-soon-grid">
+      <div class="coming-soon-card">
+        <div class="coming-soon-icon">🎙️</div>
+        <div class="coming-soon-title">Voice Check-in</div>
+        <div class="coming-soon-sub">Talk to the AI instead of typing. Share your day out loud.</div>
+        <div class="coming-soon-badge">Coming soon</div>
+      </div>
+      <div class="coming-soon-card">
+        <div class="coming-soon-icon">💬</div>
+        <div class="coming-soon-title">The Exhale Room</div>
+        <div class="coming-soon-sub">A private space to rant, release, and get a compassionate AI response.</div>
+        <div class="coming-soon-badge">Coming soon</div>
+      </div>
+      <div class="coming-soon-card">
+        <div class="coming-soon-icon">📈</div>
+        <div class="coming-soon-title">Progress Tracking</div>
+        <div class="coming-soon-sub">See how your mental health has changed over 30, 60, and 90 days.</div>
+        <div class="coming-soon-badge">Coming soon</div>
+      </div>
+      <div class="coming-soon-card">
+        <div class="coming-soon-icon">👤</div>
+        <div class="coming-soon-title">Personal Account</div>
+        <div class="coming-soon-sub">Save your history, track growth, and access your wellness journey anytime.</div>
+        <div class="coming-soon-badge">Coming soon</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">&copy; 2025 LifePulse NG. All rights reserved.<br>Built by <strong>Temitope Adekunle</strong></div>
+</div>
+
+<!-- DAILY PULSE SCREEN -->
+<div id="daily-pulse-screen" class="screen">
+  <div class="dp-topbar">
+    <div class="dp-topbar-logo">Daily Pulse</div>
+    <div class="dp-topbar-step" id="dp-step">1 of 6</div>
+  </div>
+  <div class="dp-container">
+    <div class="dp-progress-dots" id="dp-dots"></div>
+    <div class="dp-question-wrap">
+      <div class="dp-q-label" id="dp-domain-label"></div>
+      <div class="dp-q-text" id="dp-q-text"></div>
+      <textarea class="dp-textarea" id="dp-textarea" placeholder="Be honest. No one is watching." rows="4"></textarea>
+      <div class="dp-char-hint" id="dp-char-hint">Write as much or as little as you want</div>
+    </div>
+    <div class="error-msg" id="dp-error-msg">
+      <svg width="14" height="14"><use href="#ico-alert-circle"/></svg>
+      Please share something before moving on.
+    </div>
+    <div class="nav-buttons">
+      <button class="btn-back" id="dp-back-btn" onclick="dpPrev()">
+        <svg width="16" height="16"><use href="#ico-arrow-left"/></svg>
+        Back
+      </button>
+      <button class="btn-next" id="dp-next-btn" onclick="dpNext()">
+        Next
+        <svg width="18" height="18"><use href="#ico-arrow-right"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- DAILY PULSE RESULTS -->
+<div id="daily-results-screen" class="screen">
+  <div class="dp-result-hero">
+    <h2>Your Daily Pulse 🌿</h2>
+    <p>Here's your personalised reflection for today.</p>
+  </div>
+  <div class="dp-result-body">
+    <!-- STREAK UPDATED -->
+    <div class="dp-streak-updated" id="dp-streak-updated">
+      <div class="fire">🔥</div>
+      <div>
+        <div class="dp-streak-updated-text" id="dp-streak-text">Streak updated!</div>
+        <div class="dp-streak-updated-sub" id="dp-streak-sub">Keep it going tomorrow</div>
+      </div>
+    </div>
+
+    <!-- AI RESPONSE -->
+    <div class="ai-card">
+      <div class="ai-card-title">
+        <svg width="18" height="18"><use href="#ico-bot"/></svg>
+        Today's Reflection
+      </div>
+      <div class="ai-body" id="dp-ai-body">
+        <div class="ai-loading">
+          <div class="ai-loading-top">
+            <div class="ai-loading-label">
+              <div class="dots"><span></span><span></span><span></span></div>
+              Reflecting on your day…
+            </div>
+            <div class="ai-loading-pct" id="dp-ai-pct">0%</div>
+          </div>
+          <div class="ai-progress-track">
+            <div class="ai-progress-fill" id="dp-ai-progress" style="width:0%"></div>
+          </div>
+          <div class="ai-loading-sub">Preparing your personalised daily guidance…</div>
+        </div>
+      </div>
+      <!-- DISCLAIMER -->
+      <div class="disclaimer-box" style="margin-top:1rem">
+        <strong>Important — Please Read</strong>
+        This reflection is for personal growth and self-awareness only. It is not medical or psychological advice. If you are struggling, please speak to a professional or trusted person.
+        <div class="helplines">
+          <div style="font-weight:600;color:var(--purple);margin-bottom:6px">Need urgent support?</div>
+          <div class="helpline-item"><svg><use href="#ico-phone"/></svg> Safe Place Nigeria: <strong>0800 800 2000</strong> (toll-free, 24/7)</div>
+          <div class="helpline-item"><svg><use href="#ico-phone"/></svg> SURPIN: <strong>0800 078 7746</strong> (toll-free, 24/7)</div>
+          <div class="helpline-item"><svg><use href="#ico-phone"/></svg> Emergency: <strong>112</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTIFICATION SETUP -->
+    <div class="notif-card" id="notif-setup-card">
+      <div class="notif-card-title">
+        <svg width="16" height="16"><use href="#ico-bell"/></svg>
+        Set your daily reminder
+      </div>
+      <div class="notif-card-sub">Get a notification every day at your chosen time so you never miss your Daily Pulse.</div>
+      <div class="notif-time-wrap">
+        <input type="time" class="notif-time-input" id="notif-time" value="21:00">
+        <button class="notif-set-btn" id="notif-set-btn" onclick="setupNotification()">Set reminder</button>
+      </div>
+      <div class="notif-status" id="notif-status"></div>
+    </div>
+
+    <!-- FULL ASSESSMENT PROMPT -->
+    <div class="assessment-prompt">
+      <div class="assessment-prompt-title">Ready for a deeper look?</div>
+      <div class="assessment-prompt-sub">The full assessment takes about 5 minutes and gives you a comprehensive monthly wellness report with PDF download.</div>
+      <div class="assessment-prompt-btns">
+        <button class="assessment-prompt-yes" onclick="goToFullAssessment()">Yes, take full assessment →</button>
+        <button class="assessment-prompt-no" onclick="goHome()">Not today</button>
+      </div>
+    </div>
+
+    <button class="retake-btn" onclick="goHome()" style="margin-top:0.5rem">
+      <svg width="16" height="16"><use href="#ico-rotate-ccw"/></svg>
+      Back to home
     </button>
   </div>
   <div class="footer">&copy; 2025 LifePulse NG. All rights reserved.<br>Built by <strong>Temitope Adekunle</strong></div>
@@ -1103,6 +1400,333 @@ function retake() {
   loadLimit();
 }
 
+// ══════════════════════════════════════
+// ── STREAK SYSTEM ──
+// ══════════════════════════════════════
+function getWATDateStr() {
+  const now = new Date();
+  const wat = new Date(now.getTime() + 60 * 60 * 1000);
+  // If before 10am WAT, use yesterday's date (grace period)
+  if (wat.getUTCHours() < 10) wat.setUTCDate(wat.getUTCDate() - 1);
+  return wat.toISOString().slice(0, 10);
+}
+
+function getStreak() {
+  try {
+    const data = JSON.parse(localStorage.getItem('lp_streak') || '{}');
+    return { count: data.count || 0, lastDate: data.lastDate || null, doneToday: data.lastDate === getWATDateStr() };
+  } catch { return { count: 0, lastDate: null, doneToday: false }; }
+}
+
+function updateStreak() {
+  const today = getWATDateStr();
+  const streak = getStreak();
+  const yesterday = new Date(new Date().getTime() + 60 * 60 * 1000 - 86400000).toISOString().slice(0, 10);
+
+  let newCount;
+  if (streak.lastDate === today) {
+    newCount = streak.count; // already done today
+  } else if (streak.lastDate === yesterday || !streak.lastDate) {
+    newCount = streak.count + 1; // consecutive day
+  } else {
+    newCount = 1; // streak broken — restart
+  }
+
+  localStorage.setItem('lp_streak', JSON.stringify({ count: newCount, lastDate: today }));
+  return newCount;
+}
+
+function renderStreakBar() {
+  const streak = getStreak();
+  const today = getWATDateStr();
+  const yesterday = new Date(new Date().getTime() + 60 * 60 * 1000 - 86400000).toISOString().slice(0, 10);
+  const countEl = document.getElementById('streak-count');
+  const statusEl = document.getElementById('streak-status');
+  const dpHomeTitle = document.getElementById('dp-home-title');
+  const dpHomeSub = document.getElementById('dp-home-sub');
+  const dpStartBtn = document.getElementById('dp-start-btn');
+  const dpDoneState = document.getElementById('dp-done-state');
+
+  if (countEl) countEl.textContent = streak.count;
+
+  if (streak.doneToday) {
+    // Already done today
+    if (statusEl) { statusEl.textContent = `${streak.count} day${streak.count !== 1 ? 's' : ''} strong 💪`; statusEl.className = 'streak-status'; }
+    if (dpHomeTitle) dpHomeTitle.textContent = `You checked in today 😊`;
+    if (dpDoneState) dpDoneState.style.display = 'block';
+    if (dpStartBtn) dpStartBtn.style.display = 'none';
+  } else if (streak.lastDate === yesterday && streak.count > 0) {
+    // Streak at risk
+    if (statusEl) { statusEl.textContent = 'Check in today to keep streak!'; statusEl.className = 'streak-status at-risk'; }
+  } else if (streak.count === 0) {
+    if (statusEl) { statusEl.textContent = 'Start your streak today'; statusEl.className = 'streak-status'; }
+  } else {
+    if (statusEl) { statusEl.textContent = `${streak.count} day${streak.count !== 1 ? 's' : ''} strong! Keep going 🔥`; statusEl.className = 'streak-status'; }
+  }
+}
+
+// ══════════════════════════════════════
+// ── DAILY PULSE QUESTIONS ──
+// ══════════════════════════════════════
+const DP_QUESTIONS = [
+  { domain: 'Mental', icon: 'ico-brain', color: '#6366f1',
+    text: 'What thought dominated your mind the most today — and did it serve you or drain you?' },
+  { domain: 'Financial', icon: 'ico-wallet', color: '#f97316',
+    text: 'Did you spend, save, or earn anything today? Was it intentional or impulsive?' },
+  { domain: 'Spiritual', icon: 'ico-sparkles', color: '#f59e0b',
+    text: 'Was there a moment today where you felt grounded, grateful, or connected to something bigger than yourself?' },
+  { domain: 'Relational', icon: 'ico-heart', color: '#ec4899',
+    text: 'How did you show up for the people around you today — and how did they show up for you?' },
+  { domain: 'Social', icon: 'ico-users', color: '#3b82f6',
+    text: 'Did you feel seen and valued today — or invisible and overlooked?' },
+  { domain: 'Physical', icon: 'ico-activity', color: '#10b981',
+    text: 'What did you give your body today — rest, movement, nourishment — or did you neglect it?' },
+];
+
+let dpCurrentQ = 0;
+let dpAnswers = {};
+
+function startDailyPulse() {
+  dpCurrentQ = 0;
+  dpAnswers = {};
+  showScreen('daily-pulse-screen');
+  renderDPQuestion();
+}
+
+function renderDPQuestion() {
+  const q = DP_QUESTIONS[dpCurrentQ];
+  const total = DP_QUESTIONS.length;
+
+  document.getElementById('dp-step').textContent = `${dpCurrentQ + 1} of ${total}`;
+  document.getElementById('dp-domain-label').innerHTML = `<svg width="14" height="14" style="stroke:${q.color};fill:none;stroke-width:2"><use href="#${q.icon}"/></svg> ${q.domain}`;
+  document.getElementById('dp-q-text').textContent = q.text;
+  document.getElementById('dp-textarea').value = dpAnswers[dpCurrentQ] || '';
+  document.getElementById('dp-error-msg').classList.remove('show');
+  document.getElementById('dp-back-btn').disabled = dpCurrentQ === 0;
+
+  const nextBtn = document.getElementById('dp-next-btn');
+  nextBtn.innerHTML = dpCurrentQ === total - 1
+    ? `Submit <svg width="18" height="18" style="stroke:#fff;fill:none;stroke-width:2.5"><use href="#ico-check-circle"/></svg>`
+    : `Next <svg width="18" height="18" style="stroke:#fff;fill:none;stroke-width:2.5"><use href="#ico-arrow-right"/></svg>`;
+
+  // Progress dots
+  const dots = document.getElementById('dp-dots');
+  dots.innerHTML = '';
+  DP_QUESTIONS.forEach((_, i) => {
+    const dot = document.createElement('div');
+    dot.className = `dp-dot${i < dpCurrentQ ? ' done' : i === dpCurrentQ ? ' current' : ''}`;
+    dots.appendChild(dot);
+  });
+
+  document.getElementById('dp-textarea').focus();
+}
+
+function dpNext() {
+  const val = document.getElementById('dp-textarea').value.trim();
+  if (!val) { document.getElementById('dp-error-msg').classList.add('show'); return; }
+  dpAnswers[dpCurrentQ] = val;
+
+  if (dpCurrentQ < DP_QUESTIONS.length - 1) {
+    dpCurrentQ++;
+    renderDPQuestion();
+  } else {
+    submitDailyPulse();
+  }
+}
+
+function dpPrev() {
+  if (dpCurrentQ > 0) {
+    const val = document.getElementById('dp-textarea').value.trim();
+    if (val) dpAnswers[dpCurrentQ] = val;
+    dpCurrentQ--;
+    renderDPQuestion();
+  }
+}
+
+async function submitDailyPulse() {
+  // Update streak
+  const newStreak = updateStreak();
+
+  // Save daily pulse count silently
+  fetch('/api/pulse-save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(() => {});
+
+  showScreen('daily-results-screen');
+  window.scrollTo(0, 0);
+
+  // Show streak update
+  const streakEl = document.getElementById('dp-streak-text');
+  const streakSub = document.getElementById('dp-streak-sub');
+  if (streakEl) streakEl.textContent = `🔥 ${newStreak}-day streak! ${newStreak === 1 ? 'You started!' : newStreak >= 7 ? 'You are on fire!' : 'Keep it going!'}`;
+  if (streakSub) streakSub.textContent = `Come back tomorrow to reach ${newStreak + 1} days`;
+
+  // Check if notification already set
+  const notifSet = localStorage.getItem('lp_notif_set');
+  if (notifSet) {
+    const card = document.getElementById('notif-setup-card');
+    if (card) {
+      card.innerHTML = `<div class="notif-card-title"><svg width="16" height="16"><use href="#ico-bell"/></svg> Daily reminder set</div><div class="notif-status success">✓ You'll be reminded at ${notifSet} every day</div>`;
+    }
+  }
+
+  // Build answers object
+  const answersObj = {
+    mental: dpAnswers[0] || '',
+    financial: dpAnswers[1] || '',
+    spiritual: dpAnswers[2] || '',
+    relational: dpAnswers[3] || '',
+    social: dpAnswers[4] || '',
+    physical: dpAnswers[5] || '',
+  };
+
+  // AI feedback with progress bar
+  const aiBody = document.getElementById('dp-ai-body');
+  const loadingMessages = [
+    'Reading your day…',
+    'Finding your strengths…',
+    'Noticing what matters…',
+    'Preparing tomorrow's intention…',
+    'Almost ready…',
+  ];
+  let progressVal = 0;
+  const progressInterval = setInterval(() => {
+    progressVal = Math.min(progressVal + Math.random() * 12, 88);
+    const pct = Math.round(progressVal);
+    const pctEl = document.getElementById('dp-ai-pct');
+    const fillEl = document.getElementById('dp-ai-progress');
+    if (pctEl) pctEl.textContent = pct + '%';
+    if (fillEl) fillEl.style.width = pct + '%';
+  }, 600);
+
+  try {
+    const res = await fetch('/api/daily', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ answers: answersObj })
+    });
+
+    clearInterval(progressInterval);
+    const pctEl = document.getElementById('dp-ai-pct');
+    const fillEl = document.getElementById('dp-ai-progress');
+    if (pctEl) pctEl.textContent = '100%';
+    if (fillEl) fillEl.style.width = '100%';
+
+    if (!res.ok) throw new Error('API error ' + res.status);
+    const data = await res.json();
+    const text = data.text || '';
+
+    // Typewriter reveal
+    aiBody.textContent = '';
+    let charIndex = 0;
+    const typeInterval = setInterval(() => {
+      if (charIndex < text.length) {
+        aiBody.textContent += text.slice(charIndex, charIndex + 4);
+        charIndex += 4;
+      } else {
+        aiBody.textContent = text;
+        clearInterval(typeInterval);
+        // Show share popup after delay
+        setTimeout(showShareSheet, 2000);
+      }
+    }, 12);
+
+  } catch (err) {
+    clearInterval(progressInterval);
+    aiBody.textContent = 'Your reflection has been noted. Come back tomorrow to continue your streak. If you are struggling, please call Safe Place Nigeria: 0800 800 2000 (toll-free, 24/7).';
+  }
+
+  // Update homepage state
+  renderStreakBar();
+}
+
+function goToFullAssessment() {
+  showScreen('intro');
+  setTimeout(() => {
+    startAssessment();
+  }, 100);
+}
+
+function goHome() {
+  showScreen('intro');
+  renderStreakBar();
+}
+
+// ══════════════════════════════════════
+// ── PUSH NOTIFICATIONS ──
+// ══════════════════════════════════════
+async function setupNotification() {
+  const timeInput = document.getElementById('notif-time');
+  const statusEl = document.getElementById('notif-status');
+  const btn = document.getElementById('notif-set-btn');
+  const time = timeInput?.value || '21:00';
+
+  if (!('Notification' in window)) {
+    if (statusEl) statusEl.textContent = 'Your browser does not support notifications.';
+    return;
+  }
+
+  btn.disabled = true;
+  if (statusEl) statusEl.textContent = 'Requesting permission…';
+
+  const permission = await Notification.requestPermission();
+
+  if (permission === 'granted') {
+    // Register service worker
+    if ('serviceWorker' in navigator) {
+      try {
+        const reg = await navigator.serviceWorker.register('/sw.js');
+        // Store the time preference
+        localStorage.setItem('lp_notif_set', time);
+        localStorage.setItem('lp_notif_time', time);
+
+        // Schedule using alarm via service worker message
+        if (reg.active) {
+          reg.active.postMessage({ type: 'SCHEDULE', time });
+        }
+
+        // Show local notification as confirmation
+        new Notification('LifePulse NG 🌿', {
+          body: `Reminder set! You'll be nudged at ${time} every day.`,
+          icon: '/icon-192.png'
+        });
+
+        if (statusEl) { statusEl.textContent = `✓ Reminder set for ${time} daily`; statusEl.className = 'notif-status success'; }
+        btn.textContent = 'Reminder set ✓';
+      } catch (err) {
+        if (statusEl) statusEl.textContent = 'Could not set reminder. Try again.';
+        btn.disabled = false;
+      }
+    }
+  } else if (permission === 'denied') {
+    if (statusEl) statusEl.textContent = 'Permission denied. Enable notifications in your browser settings.';
+    btn.disabled = false;
+  } else {
+    if (statusEl) statusEl.textContent = 'Permission not granted. Try again.';
+    btn.disabled = false;
+  }
+}
+
+// Schedule local notification at the right time using setTimeout
+function scheduleLocalNotification() {
+  const time = localStorage.getItem('lp_notif_time');
+  if (!time || Notification.permission !== 'granted') return;
+
+  const [h, m] = time.split(':').map(Number);
+  const now = new Date();
+  const target = new Date();
+  target.setHours(h, m, 0, 0);
+  if (target <= now) target.setDate(target.getDate() + 1);
+
+  const delay = target - now;
+  setTimeout(() => {
+    new Notification('LifePulse NG 🌿', {
+      body: 'Care to share a bit of your day with me? 😌',
+      icon: '/icon-192.png',
+      tag: 'daily-pulse'
+    });
+    scheduleLocalNotification(); // reschedule for next day
+  }, delay);
+}
+
 // ── SHARE POPUP ──
 function showShareSheet() {
   document.getElementById('share-overlay').classList.add('show');
@@ -1148,8 +1772,35 @@ function copyLink() {
   });
 }
 
+// Load live stats
+async function loadLiveStats() {
+  try {
+    const res = await fetch('/api/live-stats');
+    if (!res.ok) return;
+    const data = await res.json();
+    const pulseEl = document.getElementById('live-pulse-count');
+    const assessEl = document.getElementById('live-assessment-count');
+    if (pulseEl) pulseEl.textContent = data.pulses || 0;
+    if (assessEl) assessEl.textContent = data.assessments || 0;
+  } catch {}
+}
+
 // Load limit on page start
 loadLimit();
+loadLiveStats();
+
+// Initialize streak display
+renderStreakBar();
+
+// Schedule notifications if previously set
+if (localStorage.getItem('lp_notif_set') && Notification.permission === 'granted') {
+  scheduleLocalNotification();
+}
+
+// Register service worker silently
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
 </script>
 </body>
 </html>

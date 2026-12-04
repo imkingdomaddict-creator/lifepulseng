@@ -13,20 +13,6 @@ const BANNED_PHRASES = [
   '0700 500 0882', '*702*300#', '*702*300#'
 ];
 
-// ── FREE MODEL FALLBACK CHAIN (tried in order) ──
-const FREE_MODELS = [
-  'nvidia/nemotron-3.5-super-vl:free',                  // 64K output — highest of all
-  'nvidia/nemotron-3.5-lightning:free',                 // large output, fast
-  'nvidia/nemotron-3-ultra-550b-a55b:free',             // large output, most capable
-  'google/gemma-4-31b-it:free',                         // 32K output, strong model
-  'google/gemma-4-26b-a4b-it:free',                     // 32K output, slightly smaller
-  'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free', // reasoning model
-  'baidu/ernie-5.5-flash-preview:free',                 // flash — fast but lower output
-  'recursive/flint-v1.0:free',
-  'particle-ai/particle-1:free',
-  'liquid/lfm-3-1.7b:free',                             // tiny model — last resort
-];
-
 const SAFE_FALLBACK = `OVERALL PICTURE
 Your answers show you are carrying real weight right now. That takes courage to face honestly.
 
@@ -46,19 +32,25 @@ CLOSING WORD
 You are not alone — please reach out to someone today. You matter.`;
 
 function sanitizePhoneNumbers(text) {
+  // Match Nigerian phone patterns: 0xxx xxx xxxx, 0xxxxxxxxxx, +234xxxxxxxx, *xxx#, USSD codes
   const phoneRegex = /(\*[\d*#]+#|(?:\+?234|0)[0-9][\d\s\-]{7,13})/g;
+
   return text.replace(phoneRegex, (match) => {
+    // Strip spaces for comparison
     const clean = match.replace(/\s/g, '');
+    // Check if it matches any allowed number (also stripped)
     const isAllowed = ALLOWED_NUMBERS.some(n => {
       const cleanAllowed = n.replace(/\s/g, '');
       return clean.includes(cleanAllowed) || cleanAllowed.includes(clean);
     });
-    if (isAllowed) return match;
+    if (isAllowed) return match; // keep it
     return '[number removed]';
   });
 }
 
 function sanitizeSentences(text) {
+  // Split into sentences and remove any that contain '[number removed]'
+  // Replace those sentences with safe helpline text
   const sentences = text.split(/(?<=[.!?\n])\s+/);
   const cleaned = sentences.map(sentence => {
     if (sentence.includes('[number removed]')) {
@@ -66,77 +58,11 @@ function sanitizeSentences(text) {
     }
     return sentence;
   });
+  // Deduplicate consecutive identical replacement sentences
   const deduped = cleaned.filter((s, i) =>
     s !== SAFE_HELPLINE_REPLACEMENT || cleaned[i - 1] !== SAFE_HELPLINE_REPLACEMENT
   );
   return deduped.join(' ');
-}
-
-function applySafetyFilters(text) {
-  const lower = text.toLowerCase();
-  const hasBanned = BANNED_PHRASES.some(phrase => lower.includes(phrase.toLowerCase()));
-  if (hasBanned) return SAFE_FALLBACK;
-  text = sanitizePhoneNumbers(text);
-  text = sanitizeSentences(text);
-  return text;
-}
-
-// ── Try a single model, return text on success or null on failure ──
-async function tryModel(model, messages, apiKey, signal) {
-  try {
-    const upstream = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST',
-      signal,
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${apiKey}`,
-        'HTTP-Referer': 'https://lifepulseng.vercel.app',
-        'X-Title': 'LifePulse NG',
-      },
-      body: JSON.stringify({
-        model,
-        max_tokens: 4000,
-        stream: false,
-        messages,
-      }),
-    });
-
-    if (!upstream.ok) return null;
-
-    const data = await upstream.json();
-    const text = data.choices?.[0]?.message?.content;
-    if (!text) return null;
-
-    return text;
-  } catch {
-    return null;
-  }
-}
-
-// ── Race all models in parallel — first valid response wins ──
-async function raceModels(models, messages, apiKey) {
-  const controller = new AbortController();
-  const globalTimeout = setTimeout(() => controller.abort(), 20000); // 20s total
-
-  return new Promise((resolve) => {
-    let settled = false;
-    let pending = models.length;
-
-    models.forEach((model) => {
-      tryModel(model, messages, apiKey, controller.signal).then((text) => {
-        pending--;
-        if (text && !settled) {
-          settled = true;
-          clearTimeout(globalTimeout);
-          controller.abort(); // cancel remaining requests
-          resolve(text);
-        } else if (pending === 0 && !settled) {
-          clearTimeout(globalTimeout);
-          resolve(null); // all failed
-        }
-      });
-    });
-  });
 }
 
 export default async function handler(req) {
@@ -167,11 +93,85 @@ export default async function handler(req) {
     });
   }
 
-  // ── Race all models in parallel — fastest valid response wins ──
-  const rawText = await raceModels(FREE_MODELS, body.messages, apiKey);
+  // Model fallback chain — tries each in order until one works
+  const MODELS = [
+    'nvidia/nemotron-3.5-lightning:free',
+    'nvidia/nemotron-3-ultra-550b-a55b:free',
+    'baidu/ernie-5.5-flash-preview:free',
+    'liquid/lfm3-1.7b:free',
+  ];
 
-  // ── All models failed — use static safe fallback ──
-  const text = rawText ? applySafetyFilters(rawText) : SAFE_FALLBACK;
+  async function tryModel(model) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 25000);
+    try {
+      const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        signal: controller.signal,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${apiKey}`,
+          'HTTP-Referer': 'https://lifepulseng.vercel.app',
+          'X-Title': 'LifePulse NG',
+        },
+        body: JSON.stringify({
+          model,
+          max_tokens: 1500,
+          stream: false,
+          messages: body.messages,
+        }),
+      });
+      clearTimeout(timeout);
+      return res;
+    } catch {
+      clearTimeout(timeout);
+      return null;
+    }
+  }
+
+  let upstream = null;
+  for (const model of MODELS) {
+    const res = await tryModel(model);
+    if (res && res.ok) { upstream = res; break; }
+    if (res && res.status === 429) {
+      return new Response(JSON.stringify({ error: 'rate_limit' }), {
+        status: 429, headers: { 'Content-Type': 'application/json', ...cors }
+      });
+    }
+    // 400 or 404 = model not available, try next
+  }
+
+  if (!upstream) {
+    return new Response(JSON.stringify({ text: SAFE_FALLBACK }), {
+      headers: { 'Content-Type': 'application/json', ...cors }
+    });
+  }
+
+  if (!upstream.ok) {
+    if (upstream.status === 429) {
+      return new Response(JSON.stringify({ error: 'rate_limit' }), {
+        status: 429, headers: { 'Content-Type': 'application/json', ...cors }
+      });
+    }
+    const err = await upstream.text();
+    return new Response(JSON.stringify({ error: 'Upstream error', detail: err }), {
+      status: upstream.status, headers: { 'Content-Type': 'application/json', ...cors }
+    });
+  }
+
+  const data = await upstream.json();
+  let text = data.choices?.[0]?.message?.content || SAFE_FALLBACK;
+
+  // ── SAFETY FILTER 1: banned phrases → use fallback ──
+  const lower = text.toLowerCase();
+  const hasBanned = BANNED_PHRASES.some(phrase => lower.includes(phrase.toLowerCase()));
+  if (hasBanned) {
+    text = SAFE_FALLBACK;
+  } else {
+    // ── SAFETY FILTER 2: phone number whitelist ──
+    text = sanitizePhoneNumbers(text);
+    text = sanitizeSentences(text);
+  }
 
   return new Response(JSON.stringify({ text }), {
     headers: { 'Content-Type': 'application/json', ...cors }

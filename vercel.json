@@ -4,8 +4,7 @@
     { "source": "/admin.html", "destination": "/public/admin.html" },
     { "source": "/((?!api/).*)", "destination": "/public/index.html" }
   ]
-}
-{
+}{
   "rewrites": [
     { "source": "/api/:path*", "destination": "/api/:path*" },
     { "source": "/admin", "destination": "/public/admin.html" },

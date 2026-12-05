@@ -1772,6 +1772,35 @@ function copyLink() {
   });
 }
 
+// ── DAILY LIMIT COUNTER ──
+async function loadLimit() {
+  try {
+    const res = await fetch('/api/limit');
+    if (!res.ok) return;
+    const data = await res.json();
+    const { count, limit, blocked } = data;
+    const pct = Math.min(Math.round((count / limit) * 100), 100);
+
+    document.getElementById('counter-wrap').style.display = 'block';
+    document.getElementById('counter-num').textContent = `${count} / ${limit}`;
+    document.getElementById('counter-fill').style.width = pct + '%';
+
+    const remaining = limit - count;
+    if (blocked) {
+      document.getElementById('counter-status').textContent = 'Limit reached for today';
+      document.getElementById('counter-fill').style.background = '#dc2626';
+      document.getElementById('blocked-box').style.display = 'block';
+      const startBtn = document.getElementById('start-btn');
+      if (startBtn) { startBtn.disabled = true; startBtn.style.background = '#ccc'; startBtn.style.cursor = 'not-allowed'; }
+    } else if (remaining <= 10) {
+      document.getElementById('counter-status').textContent = `Only ${remaining} spot${remaining === 1 ? '' : 's'} left today — resets at 1:00 AM`;
+      document.getElementById('counter-fill').style.background = '#f97316';
+    } else {
+      document.getElementById('counter-status').textContent = `${remaining} spots remaining today — resets at 1:00 AM`;
+    }
+  } catch {}
+}
+
 // Load live stats
 async function loadLiveStats() {
   try {

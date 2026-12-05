@@ -390,16 +390,16 @@
       </div>
     </div>
     <!-- DAILY COUNTER -->
-    <div class="counter-wrap" id="counter-wrap" style="display:none">
+    <div class="counter-wrap" id="counter-wrap">
       <div class="counter-top">
         <div class="counter-label">
           <svg width="13" height="13"><use href="#ico-users"/></svg>
-          Today's assessments
+          Full assessments today
         </div>
         <div class="counter-num" id="counter-num">— / 50</div>
       </div>
       <div class="counter-track"><div class="counter-fill" id="counter-fill" style="width:0%"></div></div>
-      <div class="counter-status" id="counter-status">Loading…</div>
+      <div class="counter-status" id="counter-status">Loading today's count…</div>
     </div>
 
     <!-- BLOCKED MESSAGE -->
@@ -1584,7 +1584,7 @@ async function submitDailyPulse() {
     'Reading your day…',
     'Finding your strengths…',
     'Noticing what matters…',
-    'Preparing tomorrow's intention…',
+    'Preparing tomorrow\'s intention\u2026',
     'Almost ready…',
   ];
   let progressVal = 0;
@@ -1781,7 +1781,6 @@ async function loadLimit() {
     const { count, limit, blocked } = data;
     const pct = Math.min(Math.round((count / limit) * 100), 100);
 
-    document.getElementById('counter-wrap').style.display = 'block';
     document.getElementById('counter-num').textContent = `${count} / ${limit}`;
     document.getElementById('counter-fill').style.width = pct + '%';
 

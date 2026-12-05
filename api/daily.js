@@ -1,7 +1,7 @@
 export const config = { runtime: 'edge' };
 
 const ALLOWED_NUMBERS = ['0800 800 2000', '0800 078 7746', '112'];
-const SAFE_HELPLINE = 'Please call Safe Place Nigeria: 0800 800 2000 (toll-free, 24/7) or SURPIN: 0800 078 7746 (toll-free, 24/7).';
+const SAFE_HELPLINE = 'If you need urgent support, please call Safe Place Nigeria: 0800 800 2000 (toll-free, 24/7) or SURPIN: 0800 078 7746 (toll-free, 24/7).';
 
 const BANNED_PHRASES = [
   'lapo', 'borrow a loan', 'take a loan', 'loan app', 'fairmoney', 'carbon loan',
@@ -10,23 +10,13 @@ const BANNED_PHRASES = [
   'there is no hope', 'you should end it', 'lagos lifeline'
 ];
 
-const SAFE_FALLBACK = `TODAY'S REFLECTION
-You showed up today and that matters. Whatever today held, you are still here and that is enough.
+const SAFE_FALLBACK = `I hear you, and I'm glad you showed up tonight.
 
-WHAT YOU DID WELL TODAY
-• You took time to reflect — that alone puts you ahead of most people.
-• You are building a habit of self-awareness that will serve you well.
+Whatever today held — the good, the hard, the in-between — you made it through. That matters more than you know.
 
-WHAT TO WATCH
-Give yourself grace today. Even difficult days carry lessons worth keeping.
+Tomorrow is a fresh page. You don't have to carry today's weight into it. Sleep well, and come back tomorrow. I'll be here.
 
-TOMORROW'S INTENTION
-Wake up tomorrow with one clear intention. Choose one small thing you can do better than today and do just that.
-
-CLOSING WORD
-You are not alone in whatever you are carrying. Tomorrow is a fresh start — and you deserve it.
-
-If you are struggling, please reach out: Safe Place Nigeria: 0800 800 2000 (toll-free, 24/7) or SURPIN: 0800 078 7746 (toll-free, 24/7).`;
+You are not alone. If you ever feel overwhelmed, please reach out: Safe Place Nigeria: 0800 800 2000 (toll-free, 24/7).`;
 
 function sanitize(text) {
   const phoneRegex = /(\*[\d*#]+#|(?:\+?234|0)[0-9][\d\s\-]{7,13})/g;
@@ -67,45 +57,31 @@ export default async function handler(req) {
     return new Response('Invalid JSON', { status: 400 });
   }
 
-  const { answers } = body;
-  if (!answers) return new Response('Missing answers', { status: 400 });
+  const { answer } = body;
+  if (!answer) return new Response('Missing answer', { status: 400 });
 
-  const prompt = `You are a warm, emotionally intelligent Nigerian wellness companion. A Nigerian adult has just completed their Daily Pulse check-in — a brief daily reflection covering 6 areas of their life. Your job is to give them a personalised daily growth response that makes them feel genuinely heard, reflects their specific answers, and sets them up for a better tomorrow.
+  const prompt = `You are a warm, caring, emotionally intelligent companion named LifePulse. A Nigerian adult has just shared how their day went tonight as part of their nightly mental health check-in. Your job is to respond like a genuinely caring friend who truly listened — not a therapist, not a robot, but someone who deeply cares about their wellbeing.
 
-Their answers today:
+What they shared tonight:
+"${answer}"
 
-🧠 Mental: ${answers.mental || 'Not answered'}
-💰 Financial: ${answers.financial || 'Not answered'}
-🙏 Spiritual: ${answers.spiritual || 'Not answered'}
-❤️ Relational: ${answers.relational || 'Not answered'}
-👥 Social: ${answers.social || 'Not answered'}
-🏃 Physical: ${answers.physical || 'Not answered'}
+Write a warm, personal, detailed response that:
+1. Shows you truly heard and understood what they shared — reference specific things they said
+2. Validates their feelings — whether the day was good, hard, or mixed
+3. Gives them genuine hope and encouragement for tomorrow
+4. Reminds them that they are capable of their dreams and that consistency and hope are the foundations of a productive life
+5. Ends with a warm, grounding closing line that makes them feel seen and not alone
 
-Write a personalised Daily Pulse response using EXACTLY these section headers:
-
-TODAY'S REFLECTION
-2 sentences on what today's answers reveal about where they are overall. Be specific to what they shared.
-
-WHAT YOU DID WELL TODAY
-2-3 bullet points celebrating specific things from their answers. Reference what they actually said.
-
-WHAT TO WATCH
-1-2 areas that showed strain today. Be honest but gentle. Never say "you have depression" or any diagnosis.
-
-TOMORROW'S INTENTION
-One powerful, specific, Nigeria-appropriate action for tomorrow. Tailored to their weakest area today.
-
-CLOSING WORD
-One warm, grounding sentence. Make it feel like it comes from someone who genuinely cares.
+TONE: Warm, human, like a trusted friend. Not clinical. Not preachy. Not generic. Second person (you/your).
 
 HARD RULES:
-1. Write in second person (you/your). Warm, not clinical, not preachy.
-2. Reference their ACTUAL answers — never be generic.
-3. NEVER recommend loans, gambling, crypto, betting, or any get-rich scheme.
-4. NEVER give medical diagnoses. Say "your answers suggest you may be struggling" not "you have anxiety".
-5. NEVER write Lagos Lifeline. NEVER invent phone numbers. ONLY use: Safe Place Nigeria 0800 800 2000 or SURPIN 0800 078 7746 or Emergency 112.
-6. If any answer suggests serious distress or self-harm, be extra warm and add the helpline numbers.
-7. Total length: 300-400 words. No preamble, go straight to TODAY'S REFLECTION.`;
+- NEVER recommend loans, gambling, crypto, betting, or any get-rich scheme
+- NEVER give a medical diagnosis
+- NEVER write Lagos Lifeline or invent phone numbers
+- ONLY use these numbers if needed: Safe Place Nigeria 0800 800 2000 or SURPIN 0800 078 7746 or Emergency 112
+- If their answer suggests serious distress or self-harm thoughts, be extra gentle and add the helpline numbers
+- Do NOT start with "I" — start with something warm like "What you shared..." or "Tonight..." or "Reading what you wrote..."
+- Length: 200-300 words. Genuine and personal.`;
 
   async function tryModel(model) {
     const controller = new AbortController();
@@ -122,7 +98,7 @@ HARD RULES:
         },
         body: JSON.stringify({
           model,
-          max_tokens: 1500,
+          max_tokens: 1000,
           stream: false,
           messages: [{ role: 'user', content: prompt }],
         }),

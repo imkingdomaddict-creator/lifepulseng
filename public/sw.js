@@ -1,7 +1,22 @@
-// LifePulse NG Service Worker — handles push notifications
-self.addEventListener('install', e => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil(clients.claim()));
+const CACHE_NAME = 'lifepulse-v1';
+const URLS = ['/', '/index.html', '/manifest.json'];
 
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(URLS)).catch(() => {}));
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(clients.claim());
+});
+
+self.addEventListener('fetch', e => {
+  e.respondWith(
+    fetch(e.request).catch(() => caches.match(e.request))
+  );
+});
+
+// Push notification
 self.addEventListener('push', e => {
   const data = e.data?.json() || {};
   e.waitUntil(
@@ -11,7 +26,7 @@ self.addEventListener('push', e => {
       badge: '/icon-192.png',
       tag: 'daily-pulse',
       renotify: true,
-      data: { url: data.url || 'https://lifepulseng.vercel.app/#daily' }
+      data: { url: '/' }
     })
   );
 });
@@ -20,31 +35,34 @@ self.addEventListener('notificationclick', e => {
   e.notification.close();
   e.waitUntil(
     clients.matchAll({ type: 'window' }).then(list => {
-      const url = e.notification.data?.url || '/';
       for (const client of list) {
-        if (client.url.includes('lifepulseng') && 'focus' in client) {
-          client.focus();
-          client.navigate(url);
-          return;
-        }
+        if ('focus' in client) { client.focus(); return; }
       }
-      if (clients.openWindow) return clients.openWindow(url);
+      if (clients.openWindow) return clients.openWindow('/');
     })
   );
 });
 
-// Schedule daily notification alarm
-self.addEventListener('periodicsync', e => {
-  if (e.tag === 'daily-pulse-reminder') {
-    e.waitUntil(checkAndNotify());
+// Message from page to schedule notification
+self.addEventListener('message', e => {
+  if (e.data?.type === 'SCHEDULE_NOTIF') {
+    scheduleAt(e.data.hour, e.data.minute);
   }
 });
 
-async function checkAndNotify() {
-  const registration = self.registration;
-  await registration.showNotification('LifePulse NG 🌿', {
-    body: 'Care to share a bit of your day with me? 😌',
-    tag: 'daily-pulse',
-    data: { url: 'https://lifepulseng.vercel.app/#daily' }
-  });
+function scheduleAt(hour, minute) {
+  const now = new Date();
+  const target = new Date();
+  target.setHours(hour, minute, 0, 0);
+  if (target <= now) target.setDate(target.getDate() + 1);
+  const delay = target - now;
+  setTimeout(async () => {
+    await self.registration.showNotification('LifePulse NG 🌿', {
+      body: 'Care to share a bit of your day with me? 😌',
+      icon: '/icon-192.png',
+      tag: 'daily-pulse',
+      data: { url: '/' }
+    });
+    scheduleAt(hour, minute); // reschedule for next day
+  }, delay);
 }

@@ -3,325 +3,322 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f97316">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="LifePulse NG">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <title>LifePulse NG — Know your mental health. Know your next step.</title>
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
-  :root {
-    --orange: #f97316; --orange-dark: #ea6c0a; --orange-light: #fff4ed;
-    --purple: #7c3aed; --purple-dark: #6d28d9; --purple-light: #f3f0ff;
-    --grad: linear-gradient(135deg, #f97316, #7c3aed);
-    --text: #1a1a1a; --text-muted: #666; --border: #e5e5e5;
-    --surface: #fff; --bg: #fafafa; --danger: #dc2626; --radius: 14px;
-  }
+:root {
+  --orange: #f97316; --orange-dark: #ea6c0a; --orange-light: #fff4ed;
+  --purple: #7c3aed; --purple-light: #f3f0ff;
+  --grad: linear-gradient(135deg, #f97316, #7c3aed);
+  --text: #1a1a1a; --text-muted: #666; --border: #e5e5e5;
+  --surface: #fff; --bg: #fafafa;
+  --danger: #dc2626; --success: #16a34a; --radius: 14px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+.screen { display: none; min-height: 100vh; flex-direction: column; }
+.screen.active { display: flex; }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
-  .screen { display: none; min-height: 100vh; }
-  .screen.active { display: flex; flex-direction: column; }
+/* ── TOPBAR ── */
+.topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0.9rem 1.25rem; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20; }
+.topbar-logo { font-size: 1rem; font-weight: 800; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.topbar-step { font-size: 0.78rem; color: var(--text-muted); }
+.topbar-home { display: flex; align-items: center; gap: 5px; background: none; border: 1px solid var(--border); color: var(--text-muted); padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; cursor: pointer; }
+.topbar-home svg { width: 13px; height: 13px; }
 
-  /* INTRO */
-  .intro-hero { background: var(--grad); padding: 3.5rem 1.5rem 2.5rem; text-align: center; }
-  .intro-logo { font-size: 1rem; font-weight: 700; color: rgba(255,255,255,0.85); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 1rem; display: flex; align-items: center; justify-content: center; gap: 8px; }
-  .intro-logo svg { width: 20px; height: 20px; stroke: #fff; stroke-width: 2.5; fill: none; }
-  .intro-title { font-size: 2.1rem; font-weight: 800; color: #fff; line-height: 1.2; margin-bottom: 0.6rem; }
-  .intro-title span { opacity: 0.85; }
-  .intro-tagline { font-size: 1rem; color: rgba(255,255,255,0.88); line-height: 1.6; max-width: 340px; margin: 0 auto; }
-  .intro-body { padding: 2rem 1.5rem; flex: 1; }
-  .intro-domains { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.75rem; }
-  .domain-chip { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: flex; align-items: center; gap: 10px; font-size: 0.85rem; font-weight: 500; }
-  .chip-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-  .chip-icon svg { width: 18px; height: 18px; stroke: #fff; stroke-width: 2; fill: none; }
-  .chip-sub { font-size: 0.72rem; color: var(--text-muted); font-weight: 400; margin-top: 1px; }
-  .notice { background: #F8F7FF; border: 1px solid #E5E0FF; border-radius: 10px; padding: 12px 14px; font-size: 0.8rem; color: #55556B; line-height: 1.6; margin-bottom: 1.75rem; display: flex; gap: 10px; align-items: flex-start; }
-  .notice svg { flex-shrink: 0; margin-top: 1px; stroke: var(--purple); width: 16px; height: 16px; stroke-width: 2; fill: none; }
-  .notice strong { color: var(--purple); }
+/* ── BUTTONS ── */
+.btn-primary { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; background: var(--grad); color: #fff; border: none; padding: 16px; border-radius: 999px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+.btn-primary:active { opacity: 0.9; transform: scale(0.98); }
+.btn-primary:disabled { background: #ccc; cursor: not-allowed; }
+.btn-secondary { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; background: none; border: 2px solid var(--orange); color: var(--orange); padding: 14px; border-radius: 999px; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
 
-  .age-badge { display: inline-flex; align-items: center; gap: 6px; background: var(--purple-light); color: var(--purple); border-radius: 999px; padding: 5px 14px; font-size: 0.8rem; font-weight: 600; margin-bottom: 1.5rem; }
-  .age-badge svg { width: 14px; height: 14px; stroke: var(--purple); stroke-width: 2; fill: none; }
-  .btn-primary { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; background: var(--grad); color: #fff; border: none; padding: 16px; border-radius: 999px; font-size: 1rem; font-weight: 700; cursor: pointer; }
-  .btn-primary svg { width: 18px; height: 18px; stroke: #fff; stroke-width: 2.5; fill: none; }
-  .btn-primary:active { opacity: 0.9; transform: scale(0.98); }
+/* ── INTRO / HOME ── */
+.intro-hero { background: var(--grad); padding: 3rem 1.5rem 2rem; text-align: center; }
+.intro-logo { font-size: 0.9rem; font-weight: 700; color: rgba(255,255,255,0.85); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.75rem; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.intro-title { font-size: 2rem; font-weight: 800; color: #fff; line-height: 1.2; margin-bottom: 0.5rem; }
+.intro-tagline { font-size: 0.95rem; color: rgba(255,255,255,0.88); line-height: 1.6; max-width: 340px; margin: 0 auto; }
+.intro-body { padding: 1.5rem; flex: 1; }
 
-  /* STREAK */
-  .streak-bar { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: space-between; }
-  .streak-left { display: flex; align-items: center; gap: 10px; }
-  .streak-fire { font-size: 1.6rem; line-height: 1; }
-  .streak-count { font-size: 1.3rem; font-weight: 800; color: var(--orange); }
-  .streak-label { font-size: 0.75rem; color: var(--text-muted); margin-top: 1px; }
-  .streak-status { font-size: 0.75rem; color: var(--text-muted); text-align: right; max-width: 120px; line-height: 1.4; }
-  .streak-status.at-risk { color: var(--danger); font-weight: 600; }
+/* ── STREAK ── */
+.streak-bar { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: space-between; }
+.streak-left { display: flex; align-items: center; gap: 10px; }
+.streak-fire { font-size: 1.5rem; }
+.streak-count { font-size: 1.3rem; font-weight: 800; color: var(--orange); }
+.streak-label { font-size: 0.72rem; color: var(--text-muted); }
+.streak-status { font-size: 0.75rem; color: var(--text-muted); text-align: right; max-width: 130px; line-height: 1.4; }
+.streak-status.at-risk { color: var(--danger); font-weight: 600; }
 
-  /* DAILY PULSE SECTION ON HOMEPAGE */
-  .dp-section { background: linear-gradient(135deg, #fff4ed, #f3f0ff); border: 1px solid #e5d5ff; border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem; }
-  .dp-section-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--purple); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 6px; }
-  .dp-section-label svg { width: 12px; height: 12px; stroke: var(--purple); stroke-width: 2; fill: none; }
-  .dp-section-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 0.4rem; }
-  .dp-section-sub { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem; line-height: 1.5; }
-  .dp-done-badge { display: inline-flex; align-items: center; gap: 6px; background: #e8f5ee; color: #16a34a; border-radius: 999px; padding: 5px 14px; font-size: 0.8rem; font-weight: 600; margin-bottom: 1rem; }
+/* ── DAILY PULSE HOME CARD ── */
+.dp-home-card { background: linear-gradient(135deg, #fff4ed, #f3f0ff); border: 1px solid #e5d5ff; border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem; }
+.dp-home-tag { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--purple); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 5px; }
+.dp-home-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 0.4rem; }
+.dp-home-sub { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem; line-height: 1.5; }
+.dp-done-state { display: flex; align-items: center; gap: 8px; background: #e8f5ee; border-radius: 10px; padding: 10px 14px; margin-bottom: 1rem; font-size: 0.85rem; font-weight: 600; color: var(--success); }
 
-  /* DIVIDER */
-  .section-divider { display: flex; align-items: center; gap: 12px; margin: 1.5rem 0; }
-  .section-divider-line { flex: 1; height: 1px; background: var(--border); }
-  .section-divider-text { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; white-space: nowrap; }
+/* ── SECTION DIVIDER ── */
+.section-divider { display: flex; align-items: center; gap: 12px; margin: 1.5rem 0; }
+.section-divider-line { flex: 1; height: 1px; background: var(--border); }
+.section-divider-text { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; white-space: nowrap; }
 
-  /* DAILY PULSE SCREEN */
-  .dp-topbar { background: linear-gradient(135deg, #f97316, #7c3aed); padding: 1rem 1.25rem; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20; }
-  .dp-topbar-logo { font-size: 1rem; font-weight: 800; color: #fff; }
-  .dp-topbar-step { font-size: 0.78rem; color: rgba(255,255,255,0.8); }
-  .dp-container { flex: 1; padding: 1.5rem 1.25rem 2rem; max-width: 600px; margin: 0 auto; width: 100%; }
-  .dp-welcome { text-align: center; padding: 1rem 0 1.5rem; }
-  .dp-welcome-emoji { font-size: 2.5rem; margin-bottom: 0.75rem; }
-  .dp-welcome-title { font-size: 1.3rem; font-weight: 800; margin-bottom: 0.4rem; }
-  .dp-welcome-sub { font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; }
-  .dp-question-wrap { margin-bottom: 1.5rem; }
-  .dp-q-label { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.6rem; text-transform: uppercase; letter-spacing: 0.05em; }
-  .dp-q-label svg { width: 14px; height: 14px; stroke-width: 2; fill: none; }
-  .dp-q-text { font-size: 1rem; font-weight: 600; line-height: 1.55; margin-bottom: 0.75rem; color: var(--text); }
-  .dp-textarea { width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 12px; font-size: 0.93rem; font-family: inherit; background: var(--surface); color: var(--text); resize: none; min-height: 90px; line-height: 1.6; transition: border-color 0.15s; }
-  .dp-textarea:focus { outline: none; border-color: var(--purple); }
-  .dp-textarea::placeholder { color: #bbb; }
-  .dp-char-hint { font-size: 0.72rem; color: var(--text-muted); text-align: right; margin-top: 4px; }
-  .dp-progress-dots { display: flex; gap: 6px; justify-content: center; margin-bottom: 1.5rem; }
-  .dp-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); transition: background 0.2s; }
-  .dp-dot.done { background: var(--orange); }
-  .dp-dot.current { background: var(--purple); }
+/* ── DOMAIN CHIPS ── */
+.intro-domains { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.5rem; }
+.domain-chip { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: flex; align-items: center; gap: 10px; font-size: 0.85rem; font-weight: 500; }
+.chip-icon { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.chip-sub { font-size: 0.72rem; color: var(--text-muted); font-weight: 400; margin-top: 1px; }
 
-  /* DAILY PULSE RESULTS */
-  .dp-result-hero { background: var(--grad); padding: 2rem 1.5rem; text-align: center; color: #fff; }
-  .dp-result-hero h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: 0.4rem; }
-  .dp-result-hero p { font-size: 0.85rem; opacity: 0.88; }
-  .dp-result-body { padding: 1.5rem 1.25rem 2rem; max-width: 600px; margin: 0 auto; width: 100%; }
-  .dp-streak-updated { background: #fff4ed; border: 1px solid #fed7aa; border-radius: 10px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; margin-bottom: 1.25rem; }
-  .dp-streak-updated .fire { font-size: 1.5rem; }
-  .dp-streak-updated-text { font-size: 0.88rem; font-weight: 600; color: var(--orange-dark); }
-  .dp-streak-updated-sub { font-size: 0.75rem; color: var(--text-muted); }
+/* ── NOTICE ── */
+.notice { background: #F8F7FF; border: 1px solid #E5E0FF; border-radius: 10px; padding: 12px 14px; font-size: 0.8rem; color: #55556B; line-height: 1.6; margin-bottom: 1.5rem; display: flex; gap: 10px; align-items: flex-start; }
+.notice strong { color: var(--purple); }
+.age-badge { display: inline-flex; align-items: center; gap: 6px; background: var(--purple-light); color: var(--purple); border-radius: 999px; padding: 5px 14px; font-size: 0.8rem; font-weight: 600; margin-bottom: 1.25rem; }
 
-  /* NOTIFICATION SETUP */
-  .notif-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; margin-bottom: 1.25rem; }
-  .notif-card-title { font-size: 0.9rem; font-weight: 700; margin-bottom: 0.4rem; display: flex; align-items: center; gap: 8px; }
-  .notif-card-title svg { width: 16px; height: 16px; stroke: var(--purple); stroke-width: 2; fill: none; }
-  .notif-card-sub { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem; line-height: 1.5; }
-  .notif-time-wrap { display: flex; gap: 10px; align-items: center; }
-  .notif-time-input { flex: 1; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 0.95rem; background: var(--surface); color: var(--text); }
-  .notif-time-input:focus { outline: none; border-color: var(--purple); }
-  .notif-set-btn { background: var(--grad); color: #fff; border: none; padding: 10px 20px; border-radius: 10px; font-size: 0.88rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
-  .notif-set-btn:disabled { background: #ccc; cursor: not-allowed; }
-  .notif-status { font-size: 0.78rem; margin-top: 8px; color: var(--text-muted); }
-  .notif-status.success { color: #16a34a; font-weight: 600; }
+/* ── COUNTER ── */
+.counter-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 1.5rem; }
+.counter-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.counter-label { font-size: 0.8rem; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+.counter-num { font-size: 0.85rem; font-weight: 700; }
+.counter-track { height: 8px; background: var(--border); border-radius: 999px; overflow: hidden; }
+.counter-fill { height: 100%; border-radius: 999px; background: var(--grad); transition: width 0.6s ease; }
+.counter-status { font-size: 0.75rem; color: var(--text-muted); margin-top: 6px; text-align: right; }
 
-  /* FULL ASSESSMENT PROMPT */
-  .assessment-prompt { background: var(--purple-light); border: 1px solid #d8b4fe; border-radius: 12px; padding: 1.25rem; margin-bottom: 1.25rem; text-align: center; }
-  .assessment-prompt-title { font-size: 0.95rem; font-weight: 700; color: var(--purple); margin-bottom: 0.4rem; }
-  .assessment-prompt-sub { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1rem; line-height: 1.5; }
-  .assessment-prompt-btns { display: flex; gap: 10px; }
-  .assessment-prompt-yes { flex: 1; background: var(--grad); color: #fff; border: none; padding: 12px; border-radius: 999px; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
-  .assessment-prompt-no { flex: 1; background: none; border: 1.5px solid var(--border); color: var(--text-muted); padding: 12px; border-radius: 999px; font-size: 0.88rem; cursor: pointer; }
+/* ── BLOCKED ── */
+.blocked-box { background: #fff4ed; border: 1px solid #fed7aa; border-radius: 12px; padding: 18px; text-align: center; margin-bottom: 1.5rem; display: none; }
+.blocked-box svg { width: 32px; height: 32px; stroke: var(--orange); stroke-width: 1.5; fill: none; margin-bottom: 8px; }
+.blocked-title { font-size: 1rem; font-weight: 700; color: var(--orange-dark); margin-bottom: 6px; }
+.blocked-sub { font-size: 0.84rem; color: #7c4a00; line-height: 1.6; }
 
-  /* LIVE STATS */
-  .live-stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1rem; }
-  .live-stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: center; }
-  .live-stat-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px; }
-  .live-stat-num { font-size: 1.6rem; font-weight: 800; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-  .live-stat-label { font-size: 0.72rem; color: var(--text-muted); line-height: 1.4; margin-top: 2px; }
+/* ── COMING SOON ── */
+.coming-soon-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.5rem; }
+.coming-soon-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+.coming-soon-icon { font-size: 1.4rem; margin-bottom: 6px; }
+.coming-soon-title { font-size: 0.88rem; font-weight: 700; margin-bottom: 4px; }
+.coming-soon-sub { font-size: 0.74rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 8px; }
+.coming-soon-badge { display: inline-block; background: var(--purple-light); color: var(--purple); border-radius: 999px; padding: 3px 10px; font-size: 0.7rem; font-weight: 700; }
 
-  /* COMING SOON */
-  .coming-soon-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.5rem; }
-  .coming-soon-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
-  .coming-soon-icon { font-size: 1.5rem; margin-bottom: 6px; }
-  .coming-soon-title { font-size: 0.88rem; font-weight: 700; margin-bottom: 4px; }
-  .coming-soon-sub { font-size: 0.75rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 8px; }
-  .coming-soon-badge { display: inline-block; background: var(--purple-light); color: var(--purple); border-radius: 999px; padding: 3px 10px; font-size: 0.7rem; font-weight: 700; }
+/* ── LIVE STATS ── */
+.live-stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.5rem; }
+.live-stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: center; }
+.live-stat-icon { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px; }
+.live-stat-num { font-size: 1.5rem; font-weight: 800; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.live-stat-label { font-size: 0.72rem; color: var(--text-muted); line-height: 1.4; margin-top: 2px; }
 
-  /* TOPBAR */
-  .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0.9rem 1.25rem; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20; }
-  .topbar-logo { font-size: 1rem; font-weight: 800; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-  .topbar-step { font-size: 0.78rem; color: var(--text-muted); }
+/* ── DAILY PULSE SCREEN ── */
+.dp-screen-top { background: var(--grad); padding: 2rem 1.5rem 1.5rem; }
+.dp-screen-top-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+.dp-screen-logo { font-size: 1rem; font-weight: 800; color: #fff; }
+.dp-back-btn { display: flex; align-items: center; gap: 5px; background: rgba(255,255,255,0.2); border: none; color: #fff; padding: 7px 14px; border-radius: 999px; font-size: 0.8rem; cursor: pointer; }
+.dp-question-title { font-size: 1.5rem; font-weight: 800; color: #fff; line-height: 1.3; margin-bottom: 0.5rem; }
+.dp-question-body { font-size: 0.9rem; color: rgba(255,255,255,0.9); line-height: 1.7; }
+.dp-container { flex: 1; padding: 1.5rem; max-width: 600px; margin: 0 auto; width: 100%; }
+.dp-textarea { width: 100%; padding: 14px; border: 1.5px solid var(--border); border-radius: 12px; font-size: 0.95rem; font-family: inherit; background: var(--surface); color: var(--text); resize: none; min-height: 160px; line-height: 1.7; transition: border-color 0.15s; }
+.dp-textarea:focus { outline: none; border-color: var(--purple); }
+.dp-textarea::placeholder { color: #bbb; }
+.dp-hint { font-size: 0.78rem; color: var(--text-muted); margin-top: 6px; margin-bottom: 1.25rem; font-style: italic; }
 
-  /* PROGRESS */
-  .progress-wrap { padding: 0.75rem 1.25rem 0; background: var(--surface); border-bottom: 1px solid var(--border); }
-  .progress-meta { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 6px; }
-  .progress-track { height: 6px; background: var(--border); border-radius: 999px; overflow: hidden; margin-bottom: 0.75rem; }
-  .progress-fill { height: 100%; border-radius: 999px; background: var(--grad); transition: width 0.4s ease; }
+/* ── DAILY RESULTS ── */
+.dp-result-hero { background: var(--grad); padding: 2rem 1.5rem; text-align: center; color: #fff; }
+.dp-result-hero h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: 0.4rem; }
+.dp-result-body { padding: 1.5rem; max-width: 600px; margin: 0 auto; width: 100%; }
+.streak-updated-card { background: #fff4ed; border: 1px solid #fed7aa; border-radius: 10px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; margin-bottom: 1.25rem; }
+.streak-updated-text { font-size: 0.9rem; font-weight: 700; color: var(--orange-dark); }
+.streak-updated-sub { font-size: 0.75rem; color: var(--text-muted); }
 
-  /* QUESTION */
-  .q-container { flex: 1; padding: 1.5rem 1.25rem 2rem; max-width: 600px; margin: 0 auto; width: 100%; }
-  .category-label { display: inline-flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 6px 14px; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); margin-bottom: 1.25rem; }
-  .category-label svg { width: 14px; height: 14px; stroke-width: 2; fill: none; }
-  .q-number { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.5rem; }
-  .q-text { font-size: 1.1rem; font-weight: 600; line-height: 1.55; margin-bottom: 0.5rem; }
-  .q-hint { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1.5rem; line-height: 1.5; }
-  .options-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 1.5rem; }
-  .option-btn { background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px; padding: 14px 16px; font-size: 0.93rem; text-align: left; cursor: pointer; transition: all 0.15s; color: var(--text); display: flex; align-items: center; gap: 12px; width: 100%; }
-  .opt-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; transition: all 0.15s; }
-  .opt-box { width: 20px; height: 20px; border-radius: 5px; border: 2px solid var(--border); flex-shrink: 0; transition: all 0.15s; display: flex; align-items: center; justify-content: center; }
-  .opt-box svg { width: 12px; height: 12px; stroke: #fff; stroke-width: 3; fill: none; opacity: 0; transition: opacity 0.15s; }
-  .option-btn.selected { border-color: var(--purple); background: var(--purple-light); }
-  .option-btn.selected .opt-dot { background: var(--orange); border-color: var(--orange); }
-  .option-btn.selected .opt-box { background: var(--purple); border-color: var(--purple); }
-  .option-btn.selected .opt-box svg { opacity: 1; }
-  .option-btn:active { transform: scale(0.98); }
-  .multi-hint { font-size: 0.75rem; color: var(--purple); font-weight: 600; margin-bottom: 1rem; display: flex; align-items: center; gap: 5px; }
-  .multi-hint svg { width: 13px; height: 13px; stroke: var(--purple); stroke-width: 2; fill: none; }
-  .styled-select { width: 100%; padding: 13px 14px; border: 1.5px solid var(--border); border-radius: 12px; font-size: 0.93rem; background: var(--surface); color: var(--text); appearance: none; cursor: pointer; margin-bottom: 1.5rem; }
-  .styled-select:focus { outline: none; border-color: var(--orange); }
-  .error-msg { font-size: 0.8rem; color: var(--danger); margin-bottom: 1rem; display: none; align-items: center; gap: 6px; }
-  .error-msg.show { display: flex; }
-  .nav-buttons { display: flex; gap: 10px; }
-  .btn-back { display: flex; align-items: center; justify-content: center; gap: 6px; background: none; border: 1.5px solid var(--border); color: var(--text-muted); padding: 15px 20px; border-radius: 999px; font-size: 0.95rem; font-weight: 600; cursor: pointer; flex-shrink: 0; }
-  .btn-back svg { width: 16px; height: 16px; stroke: var(--text-muted); stroke-width: 2.5; fill: none; }
-  .btn-back:disabled { opacity: 0.3; cursor: not-allowed; }
-  .btn-back:active:not(:disabled) { background: var(--bg); }
-  .btn-next { display: flex; align-items: center; justify-content: center; gap: 8px; flex: 1; background: var(--grad); color: #fff; border: none; padding: 15px; border-radius: 999px; font-size: 1rem; font-weight: 700; cursor: pointer; }
-  .btn-next svg { width: 18px; height: 18px; stroke: #fff; stroke-width: 2.5; fill: none; }
-  .btn-next:disabled { background: #ccc; cursor: not-allowed; }
-  .btn-next:active:not(:disabled) { opacity: 0.9; transform: scale(0.98); }
+/* ── AI CARD ── */
+.ai-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.5rem; }
+.ai-card-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; }
+.ai-body { font-size: 0.93rem; line-height: 1.8; white-space: pre-wrap; color: var(--text); word-break: break-word; }
+.ai-loading { display: flex; flex-direction: column; gap: 10px; }
+.ai-loading-top { display: flex; align-items: center; justify-content: space-between; }
+.ai-loading-label { font-size: 0.88rem; color: var(--text-muted); display: flex; align-items: center; gap: 8px; }
+.ai-loading-pct { font-size: 0.88rem; font-weight: 700; color: var(--purple); }
+.ai-progress-track { height: 8px; background: var(--border); border-radius: 999px; overflow: hidden; }
+.ai-progress-fill { height: 100%; border-radius: 999px; background: var(--grad); transition: width 0.4s ease; }
+.ai-loading-sub { font-size: 0.78rem; color: var(--text-muted); }
+.dots { display: inline-flex; gap: 4px; }
+.dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); animation: dp 1.2s infinite; display: inline-block; }
+.dots span:nth-child(2) { animation-delay: 0.2s; }
+.dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes dp { 0%,80%,100%{opacity:.2} 40%{opacity:1} }
 
-  /* SUCCESS */
-  .success-container { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem 1.5rem; text-align: center; }
-  .success-ring { width: 90px; height: 90px; border-radius: 50%; background: var(--grad); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem; }
-  .success-ring svg { width: 40px; height: 40px; stroke: #fff; stroke-width: 2; fill: none; }
-  .success-label { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--orange); margin-bottom: 0.5rem; }
-  .success-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 0.5rem; }
-  .success-sub { font-size: 0.9rem; color: var(--text-muted); line-height: 1.6; max-width: 300px; margin: 0 auto 1.75rem; }
-  .next-category-preview { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; display: flex; align-items: center; gap: 12px; margin-bottom: 2rem; width: 100%; max-width: 340px; }
-  .ncp-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-  .ncp-icon svg { width: 18px; height: 18px; stroke: #fff; stroke-width: 2; fill: none; }
-  .ncp-label { font-size: 0.75rem; color: var(--text-muted); }
-  .ncp-title { font-size: 0.95rem; font-weight: 600; }
-  .success-dots { display: flex; gap: 6px; justify-content: center; margin-bottom: 2rem; }
-  .success-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border); }
-  .success-dot.done { background: var(--orange); }
-  .success-dot.current { background: var(--purple); }
+/* ── DISCLAIMER ── */
+.disclaimer-box { background: #F8F7FF; border: 1px solid #E5E0FF; border-radius: 12px; padding: 14px; margin-top: 1rem; font-size: 0.8rem; color: #55556B; line-height: 1.7; }
+.disclaimer-box strong { color: var(--purple); display: block; margin-bottom: 4px; }
+.helplines { margin-top: 10px; padding-top: 10px; border-top: 1px solid #E5E0FF; }
+.helpline-item { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 4px; font-size: 0.8rem; }
+.disclaimer-urgent { background: #fce8e8; border: 1px solid #fca5a5; border-radius: 8px; padding: 10px 12px; margin-top: 8px; font-size: 0.8rem; color: #7f1d1d; }
 
-  /* RESULTS */
-  .results-hero { background: var(--grad); padding: 2rem 1.5rem; text-align: center; color: #fff; }
-  .results-hero h2 { font-size: 1.4rem; font-weight: 800; margin-bottom: 0.4rem; }
-  .results-hero p { font-size: 0.88rem; opacity: 0.88; }
-  .results-body { padding: 1.5rem 1.25rem 3rem; max-width: 600px; margin: 0 auto; width: 100%; }
-  .scores-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.5rem; }
-  @media (max-width: 400px) { .scores-grid { grid-template-columns: 1fr; } }
-  .score-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
-  .score-card-label { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 5px; display: flex; align-items: center; gap: 6px; }
-  .score-card-label svg { width: 13px; height: 13px; stroke-width: 2; fill: none; }
-  .score-card-num { font-size: 1.3rem; font-weight: 800; margin-bottom: 6px; }
-  .score-track { height: 6px; background: var(--border); border-radius: 999px; overflow: hidden; }
-  .score-fill { height: 100%; border-radius: 999px; transition: width 0.8s ease; }
-  .ai-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.5rem; }
-  .ai-card-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; }
-  .ai-card-title svg { width: 18px; height: 18px; stroke: var(--purple); stroke-width: 2; fill: none; }
-  .ai-body { font-size: 0.92rem; line-height: 1.8; white-space: pre-wrap; color: var(--text); }
-  /* AI LOADING PROGRESS */
-  .ai-loading { display: flex; flex-direction: column; gap: 12px; padding: 8px 0; }
-  .ai-loading-top { display: flex; align-items: center; justify-content: space-between; }
-  .ai-loading-label { font-size: 0.88rem; color: var(--text-muted); display: flex; align-items: center; gap: 8px; }
-  .ai-loading-pct { font-size: 0.88rem; font-weight: 700; color: var(--purple); }
-  .ai-progress-track { height: 8px; background: var(--border); border-radius: 999px; overflow: hidden; }
-  .ai-progress-fill { height: 100%; border-radius: 999px; background: var(--grad); transition: width 0.4s ease; }
-  .ai-loading-sub { font-size: 0.78rem; color: var(--text-muted); }
-  .dots { display: inline-flex; gap: 4px; }
-  .dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); animation: dp 1.2s infinite; display: inline-block; }
-  .dots span:nth-child(2) { animation-delay: 0.2s; }
-  .dots span:nth-child(3) { animation-delay: 0.4s; }
-  @keyframes dp { 0%,80%,100%{opacity:.2} 40%{opacity:1} }
+/* ── NOTIFICATION CARD ── */
+.notif-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; margin-bottom: 1.25rem; }
+.notif-card-title { font-size: 0.9rem; font-weight: 700; margin-bottom: 0.4rem; display: flex; align-items: center; gap: 8px; }
+.notif-card-sub { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem; line-height: 1.6; }
+.notif-pwa-guide { background: #fff4ed; border: 1px solid #fed7aa; border-radius: 10px; padding: 12px; font-size: 0.8rem; color: #7c4a00; line-height: 1.6; margin-bottom: 1rem; }
+.notif-pwa-guide strong { color: var(--orange-dark); display: block; margin-bottom: 4px; }
+.notif-time-wrap { display: flex; gap: 10px; align-items: center; }
+.notif-time-input { flex: 1; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 0.95rem; background: var(--surface); color: var(--text); }
+.notif-time-input:focus { outline: none; border-color: var(--purple); }
+.notif-set-btn { background: var(--grad); color: #fff; border: none; padding: 10px 18px; border-radius: 10px; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+.notif-status { font-size: 0.78rem; margin-top: 8px; color: var(--text-muted); }
+.notif-status.success { color: var(--success); font-weight: 600; }
 
-  /* DISCLAIMER */
-  .disclaimer-box { background: #F8F7FF; border: 1px solid #E5E0FF; border-radius: 12px; padding: 16px; margin-top: 1.5rem; font-size: 0.8rem; color: #55556B; line-height: 1.7; }
-  .disclaimer-box strong { color: var(--purple); display: block; margin-bottom: 4px; font-size: 0.85rem; }
-  .disclaimer-box .helplines { margin-top: 10px; padding-top: 10px; border-top: 1px solid #E5E0FF; }
-  .disclaimer-box .helpline-item { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 4px; }
-  .disclaimer-box .helpline-item svg { flex-shrink: 0; margin-top: 2px; width: 12px; height: 12px; stroke: var(--purple); stroke-width: 2; fill: none; }
-  .disclaimer-urgent { background: #fce8e8; border: 1px solid #fca5a5; border-radius: 10px; padding: 12px; margin-top: 10px; font-size: 0.8rem; color: #7f1d1d; line-height: 1.6; }
-  .disclaimer-urgent strong { color: var(--danger); }
+/* ── ASSESSMENT PROMPT ── */
+.assessment-prompt { background: var(--purple-light); border: 1px solid #d8b4fe; border-radius: 12px; padding: 1.25rem; margin-bottom: 1.25rem; text-align: center; }
+.assessment-prompt-title { font-size: 0.95rem; font-weight: 700; color: var(--purple); margin-bottom: 0.4rem; }
+.assessment-prompt-sub { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1rem; line-height: 1.5; }
+.assessment-prompt-btns { display: flex; gap: 10px; }
+.assessment-prompt-yes { flex: 1; background: var(--grad); color: #fff; border: none; padding: 12px; border-radius: 999px; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+.assessment-prompt-no { flex: 1; background: none; border: 1.5px solid var(--border); color: var(--text-muted); padding: 12px; border-radius: 999px; font-size: 0.88rem; cursor: pointer; }
 
-  .retake-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; background: none; border: 2px solid var(--orange); color: var(--orange); padding: 14px; border-radius: 999px; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
-  .retake-btn svg { width: 16px; height: 16px; stroke: var(--orange); stroke-width: 2.5; fill: none; }
-  .download-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; background: var(--grad); color: #fff; border: none; padding: 15px; border-radius: 999px; font-size: 0.95rem; font-weight: 700; cursor: pointer; margin-bottom: 12px; }
-  .download-btn svg { width: 16px; height: 16px; stroke: #fff; stroke-width: 2.5; fill: none; }
-  .download-btn:disabled { background: #ccc; cursor: not-allowed; }
-  .buttons-wrap { display: flex; flex-direction: column; gap: 0; margin-top: 1.5rem; }
+/* ── DASHBOARD SCREEN ── */
+.dashboard-body { padding: 1.5rem; max-width: 600px; margin: 0 auto; width: 100%; flex: 1; }
+.dash-streak-hero { background: var(--grad); border-radius: 14px; padding: 1.5rem; text-align: center; color: #fff; margin-bottom: 1.5rem; }
+.dash-streak-fire { font-size: 2.5rem; margin-bottom: 0.5rem; }
+.dash-streak-num { font-size: 2.5rem; font-weight: 800; }
+.dash-streak-label { font-size: 0.9rem; opacity: 0.9; }
+.dash-calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 1.5rem; }
+.dash-day { aspect-ratio: 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 600; border: 1px solid var(--border); color: var(--text-muted); background: var(--surface); cursor: default; }
+.dash-day.done { background: var(--grad); color: #fff; border: none; cursor: pointer; }
+.dash-day.today { border: 2px solid var(--orange); }
+.dash-entry { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; margin-bottom: 10px; }
+.dash-entry-date { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 6px; display: flex; align-items: center; gap: 5px; }
+.dash-entry-answer { font-size: 0.85rem; color: var(--text); line-height: 1.6; margin-bottom: 8px; border-left: 3px solid var(--orange); padding-left: 10px; }
+.dash-entry-reply { font-size: 0.82rem; color: var(--text-muted); line-height: 1.6; border-left: 3px solid var(--purple); padding-left: 10px; }
+.dash-entry-toggle { font-size: 0.75rem; color: var(--purple); cursor: pointer; font-weight: 600; margin-top: 6px; display: inline-block; }
 
-  /* SHARE POPUP */
-  .share-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 100; display: none; align-items: flex-end; justify-content: center; }
-  .share-overlay.show { display: flex; }
-  .share-sheet { background: #fff; border-radius: 20px 20px 0 0; padding: 1.5rem 1.5rem 2.5rem; width: 100%; max-width: 500px; animation: slideUp 0.3s ease; }
-  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-  .share-sheet-handle { width: 40px; height: 4px; background: var(--border); border-radius: 999px; margin: 0 auto 1.25rem; }
-  .share-sheet-icon { width: 56px; height: 56px; border-radius: 50%; background: var(--grad); display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; }
-  .share-sheet-icon svg { width: 26px; height: 26px; stroke: #fff; stroke-width: 2; fill: none; }
-  .share-sheet-title { font-size: 1.1rem; font-weight: 800; text-align: center; margin-bottom: 0.5rem; color: var(--text); }
-  .share-sheet-sub { font-size: 0.88rem; color: var(--text-muted); text-align: center; line-height: 1.6; margin-bottom: 1.5rem; }
-  .share-sheet-sub strong { color: var(--purple); }
-  .share-wa-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; background: #25D366; color: #fff; border: none; padding: 14px; border-radius: 999px; font-size: 0.95rem; font-weight: 700; cursor: pointer; margin-bottom: 10px; }
-  .share-wa-btn svg { width: 20px; height: 20px; fill: #fff; }
-  .share-copy-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; background: none; border: 1.5px solid var(--border); color: var(--text); padding: 13px; border-radius: 999px; font-size: 0.9rem; font-weight: 600; cursor: pointer; margin-bottom: 10px; }
-  .share-copy-btn svg { width: 16px; height: 16px; stroke: var(--text-muted); stroke-width: 2; fill: none; }
-  .share-dismiss { display: block; width: 100%; background: none; border: none; color: var(--text-muted); font-size: 0.85rem; cursor: pointer; padding: 8px; text-align: center; }
-  .footer { text-align: center; padding: 1.5rem; font-size: 0.75rem; color: var(--text-muted); border-top: 1px solid var(--border); margin-top: auto; }
+/* ── PROGRESS BARS ── */
+.progress-wrap { padding: 0.75rem 1.25rem 0; background: var(--surface); border-bottom: 1px solid var(--border); }
+.progress-meta { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 6px; }
+.progress-track { height: 6px; background: var(--border); border-radius: 999px; overflow: hidden; margin-bottom: 0.75rem; }
+.progress-fill { height: 100%; border-radius: 999px; background: var(--grad); transition: width 0.4s ease; }
 
-  /* DAILY COUNTER */
-  .counter-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 1.5rem; }
-  .counter-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-  .counter-label { font-size: 0.8rem; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
-  .counter-label svg { width: 13px; height: 13px; stroke: var(--orange); stroke-width: 2; fill: none; }
-  .counter-num { font-size: 0.85rem; font-weight: 700; }
-  .counter-track { height: 8px; background: var(--border); border-radius: 999px; overflow: hidden; }
-  .counter-fill { height: 100%; border-radius: 999px; background: var(--grad); transition: width 0.6s ease; }
-  .counter-status { font-size: 0.75rem; color: var(--text-muted); margin-top: 6px; text-align: right; }
+/* ── QUESTION SCREEN ── */
+.q-container { flex: 1; padding: 1.5rem 1.25rem 2rem; max-width: 600px; margin: 0 auto; width: 100%; }
+.category-label { display: inline-flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 6px 14px; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); margin-bottom: 1.25rem; }
+.q-number { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.5rem; }
+.q-text { font-size: 1.1rem; font-weight: 600; line-height: 1.55; margin-bottom: 0.5rem; }
+.q-hint { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1.5rem; line-height: 1.5; }
+.options-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 1.5rem; }
+.option-btn { background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px; padding: 14px 16px; font-size: 0.93rem; text-align: left; cursor: pointer; transition: all 0.15s; color: var(--text); display: flex; align-items: center; gap: 12px; width: 100%; }
+.opt-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; transition: all 0.15s; }
+.opt-box { width: 20px; height: 20px; border-radius: 5px; border: 2px solid var(--border); flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.opt-box svg { width: 12px; height: 12px; stroke: #fff; stroke-width: 3; fill: none; opacity: 0; transition: opacity 0.15s; }
+.option-btn.selected { border-color: var(--orange); background: var(--orange-light); }
+.option-btn.selected .opt-dot { background: var(--orange); border-color: var(--orange); }
+.option-btn.selected .opt-box { background: var(--purple); border-color: var(--purple); }
+.option-btn.selected .opt-box svg { opacity: 1; }
+.multi-hint { font-size: 0.75rem; color: var(--purple); font-weight: 600; margin-bottom: 1rem; display: flex; align-items: center; gap: 5px; }
+.styled-select { width: 100%; padding: 13px 14px; border: 1.5px solid var(--border); border-radius: 12px; font-size: 0.93rem; background: var(--surface); color: var(--text); appearance: none; cursor: pointer; margin-bottom: 1.5rem; }
+.styled-select:focus { outline: none; border-color: var(--orange); }
+.error-msg { font-size: 0.8rem; color: var(--danger); margin-bottom: 1rem; display: none; align-items: center; gap: 6px; }
+.error-msg.show { display: flex; }
+.nav-buttons { display: flex; gap: 10px; }
+.btn-back { display: flex; align-items: center; justify-content: center; gap: 6px; background: none; border: 1.5px solid var(--border); color: var(--text-muted); padding: 15px 20px; border-radius: 999px; font-size: 0.95rem; font-weight: 600; cursor: pointer; flex-shrink: 0; }
+.btn-back:disabled { opacity: 0.3; cursor: not-allowed; }
+.btn-next { display: flex; align-items: center; justify-content: center; gap: 8px; flex: 1; background: var(--grad); color: #fff; border: none; padding: 15px; border-radius: 999px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+.btn-next:disabled { background: #ccc; cursor: not-allowed; }
 
-  /* BLOCKED SCREEN */
-  .blocked-box { background: #fff4ed; border: 1px solid #fed7aa; border-radius: 12px; padding: 20px; text-align: center; margin-bottom: 1.5rem; }
-  .blocked-box svg { width: 36px; height: 36px; stroke: var(--orange); stroke-width: 1.5; fill: none; margin-bottom: 10px; }
-  .blocked-title { font-size: 1rem; font-weight: 700; color: var(--orange-dark); margin-bottom: 6px; }
-  .blocked-sub { font-size: 0.85rem; color: #7c4a00; line-height: 1.6; }
+/* ── RESULTS ── */
+.results-hero { background: var(--grad); padding: 2rem 1.5rem; text-align: center; color: #fff; }
+.results-hero h2 { font-size: 1.4rem; font-weight: 800; margin-bottom: 0.4rem; }
+.results-body { padding: 1.5rem 1.25rem 3rem; max-width: 600px; margin: 0 auto; width: 100%; }
+.scores-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.5rem; }
+.score-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+.score-card-label { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 5px; display: flex; align-items: center; gap: 6px; }
+.score-card-num { font-size: 1.3rem; font-weight: 800; margin-bottom: 6px; }
+.score-track { height: 6px; background: var(--border); border-radius: 999px; overflow: hidden; }
+.score-fill { height: 100%; border-radius: 999px; transition: width 0.8s ease; }
+.download-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; background: var(--grad); color: #fff; border: none; padding: 15px; border-radius: 999px; font-size: 0.95rem; font-weight: 700; cursor: pointer; margin-bottom: 12px; }
+.download-btn:disabled { background: #ccc; cursor: not-allowed; }
 
+/* ── SUCCESS SCREEN ── */
+.success-container { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem 1.5rem; text-align: center; }
+.success-ring { width: 88px; height: 88px; border-radius: 50%; background: var(--grad); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem; }
+.success-label { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--orange); margin-bottom: 0.5rem; }
+.success-title { font-size: 1.4rem; font-weight: 800; margin-bottom: 0.5rem; }
+.success-sub { font-size: 0.9rem; color: var(--text-muted); line-height: 1.6; max-width: 300px; margin: 0 auto 1.5rem; }
+.success-dots { display: flex; gap: 6px; justify-content: center; margin-bottom: 1.75rem; }
+.success-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border); }
+.success-dot.done { background: var(--orange); }
+.success-dot.current { background: var(--purple); }
+.next-preview { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; display: flex; align-items: center; gap: 12px; margin-bottom: 2rem; width: 100%; max-width: 340px; }
+.ncp-icon { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ncp-label { font-size: 0.75rem; color: var(--text-muted); }
+.ncp-title { font-size: 0.95rem; font-weight: 600; }
 
-  /* AI BODY — scrollable, any length */
-  .ai-body { font-size: 0.92rem; line-height: 1.8; white-space: pre-wrap; color: var(--text); word-break: break-word; overflow-wrap: break-word; }
+/* ── SHARE OVERLAY ── */
+.share-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 100; display: none; align-items: flex-end; justify-content: center; }
+.share-overlay.show { display: flex; }
+.share-sheet { background: #fff; border-radius: 20px 20px 0 0; padding: 1.5rem 1.5rem 2.5rem; width: 100%; max-width: 500px; animation: slideUp 0.3s ease; }
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.share-handle { width: 40px; height: 4px; background: var(--border); border-radius: 999px; margin: 0 auto 1.25rem; }
+.share-icon { width: 54px; height: 54px; border-radius: 50%; background: var(--grad); display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; }
+.share-title { font-size: 1.1rem; font-weight: 800; text-align: center; margin-bottom: 0.4rem; }
+.share-sub { font-size: 0.88rem; color: var(--text-muted); text-align: center; line-height: 1.6; margin-bottom: 1.5rem; }
+.share-sub strong { color: var(--purple); }
+.share-wa { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; background: #25D366; color: #fff; border: none; padding: 14px; border-radius: 999px; font-size: 0.95rem; font-weight: 700; cursor: pointer; margin-bottom: 10px; }
+.share-copy { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; background: none; border: 1.5px solid var(--border); color: var(--text); padding: 13px; border-radius: 999px; font-size: 0.9rem; font-weight: 600; cursor: pointer; margin-bottom: 10px; }
+.share-dismiss { display: block; width: 100%; background: none; border: none; color: var(--text-muted); font-size: 0.85rem; cursor: pointer; padding: 8px; text-align: center; }
+
+/* ── IN-APP REMINDER BANNER ── */
+.reminder-banner { position: fixed; top: 0; left: 0; right: 0; background: var(--grad); color: #fff; padding: 12px 16px; display: none; align-items: center; justify-content: space-between; z-index: 200; gap: 10px; }
+.reminder-banner.show { display: flex; }
+.reminder-banner-text { font-size: 0.88rem; font-weight: 600; }
+.reminder-banner-btn { background: rgba(255,255,255,0.25); border: none; color: #fff; padding: 6px 14px; border-radius: 999px; font-size: 0.8rem; cursor: pointer; white-space: nowrap; }
+.reminder-close { background: none; border: none; color: rgba(255,255,255,0.8); font-size: 1.2rem; cursor: pointer; padding: 0 4px; }
+
+/* ── FOOTER ── */
+.footer { text-align: center; padding: 1.5rem; font-size: 0.75rem; color: var(--text-muted); border-top: 1px solid var(--border); margin-top: auto; }
 </style>
 </head>
 <body>
 
-<!-- SVG ICON DEFINITIONS - inline, no library needed -->
-<svg style="display:none">
-  <symbol id="ico-activity" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></symbol>
-  <symbol id="ico-brain" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96-.46 2.5 2.5 0 0 1-1.07-4.73A3 3 0 0 1 4.46 10 2.5 2.5 0 0 1 7 7.5a2.5 2.5 0 0 1 2.5-5.5z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96-.46 2.5 2.5 0 0 0 1.07-4.73A3 3 0 0 0 19.54 10 2.5 2.5 0 0 0 17 7.5a2.5 2.5 0 0 0-2.5-5.5z"/></symbol>
-  <symbol id="ico-wallet" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4z"/></symbol>
-  <symbol id="ico-sparkles" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.88 5.76L20 10l-6.12 1.24L12 17l-1.88-5.76L4 10l6.12-1.24z"/><path d="M5 3l.88 2.12L8 6l-2.12.88L5 9l-.88-2.12L2 6l2.12-.88z"/><path d="M19 15l.88 2.12L22 18l-2.12.88L19 21l-.88-2.12L16 18l2.12-.88z"/></symbol>
-  <symbol id="ico-heart" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
-  <symbol id="ico-users" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
-  <symbol id="ico-user-check" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></symbol>
-  <symbol id="ico-lock" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
-  <symbol id="ico-arrow-left" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></symbol>
-  <symbol id="ico-arrow-right" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
-  <symbol id="ico-check-circle" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
-  <symbol id="ico-alert-circle" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></symbol>
-  <symbol id="ico-bar-chart" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></symbol>
-  <symbol id="ico-star" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
-  <symbol id="ico-trending-up" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></symbol>
-  <symbol id="ico-shield" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
-  <symbol id="ico-rotate-ccw" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.5"/></symbol>
-  <symbol id="ico-bot" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16"/><line x1="16" y1="16" x2="16" y2="16"/></symbol>
-  <symbol id="ico-alert-triangle" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
-  <symbol id="ico-x-circle" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></symbol>
-  <symbol id="ico-bell" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
-  <symbol id="ico-copy" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
-  <symbol id="ico-download" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
-  <symbol id="ico-phone" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.41 2 2 0 0 1 3.6 1.21h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6 6l.86-.86a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 21.73 16z"/></symbol>
-</svg>
+<!-- IN-APP REMINDER BANNER -->
+<div class="reminder-banner" id="reminder-banner">
+  <div class="reminder-banner-text">It's time for your Daily Pulse. How are you? 😌</div>
+  <button class="reminder-banner-btn" onclick="startDailyPulse(); dismissBanner()">Check in now</button>
+  <button class="reminder-close" onclick="dismissBanner()">✕</button>
+</div>
 
-<!-- INTRO -->
+<!-- SHARE OVERLAY -->
+<div class="share-overlay" id="share-overlay" onclick="handleOverlayClick(event)">
+  <div class="share-sheet" id="share-sheet">
+    <div class="share-handle"></div>
+    <div class="share-icon">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+    </div>
+    <div class="share-title">You just took a brave step 💚</div>
+    <div class="share-sub">Know someone who might be struggling?<br><strong>Share LifePulse NG with them</strong> — it's free and private.</div>
+    <button class="share-wa" onclick="shareWhatsApp()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Share on WhatsApp
+    </button>
+    <button class="share-copy" id="copy-btn" onclick="copyLink()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      Copy link
+    </button>
+    <button class="share-dismiss" onclick="closeShareSheet()">Maybe later</button>
+  </div>
+</div>
+
+<!-- ══ HOME SCREEN ══ -->
 <div id="intro" class="screen active">
   <div class="intro-hero">
     <div class="intro-logo">
-      <svg width="20" height="20"><use href="#ico-activity"/></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
       LifePulse NG
     </div>
-    <div class="intro-title">Know your mental health.<br><span>Know your next step.</span></div>
+    <div class="intro-title">Know your mental health.<br>Know your next step.</div>
     <p class="intro-tagline">An honest, free wellness assessment covering every dimension of your life.</p>
   </div>
   <div class="intro-body">
-    <!-- STREAK BAR -->
-    <div class="streak-bar" id="streak-bar">
+
+    <!-- STREAK -->
+    <div class="streak-bar">
       <div class="streak-left">
         <div class="streak-fire">🔥</div>
         <div>
@@ -329,25 +326,31 @@
           <div class="streak-label">day streak</div>
         </div>
       </div>
-      <div class="streak-status" id="streak-status">Start your streak today</div>
+      <div class="streak-status" id="streak-status">Start your streak tonight</div>
     </div>
 
-    <!-- DAILY PULSE SECTION -->
-    <div class="dp-section" id="dp-home-section">
-      <div class="dp-section-label">
-        <svg width="12" height="12"><use href="#ico-activity"/></svg>
-        Daily Pulse
+    <!-- DAILY PULSE -->
+    <div class="dp-home-card">
+      <div class="dp-home-tag">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Daily Pulse — Nightly Check-in
       </div>
-      <div class="dp-section-title" id="dp-home-title">Care to share a bit of your day with me? 😌</div>
-      <div class="dp-section-sub" id="dp-home-sub">A 2-minute daily check-in across all 6 areas of your life. Build your streak and get personalised daily guidance.</div>
-      <div id="dp-done-state" style="display:none">
-        <div class="dp-done-badge">✓ Daily Pulse done for today</div>
-        <div style="font-size:0.8rem;color:var(--text-muted)">Come back tomorrow to keep your streak going 🔥</div>
+      <div class="dp-home-title" id="dp-home-title">Care to share a bit of your day with me? 😌</div>
+      <div class="dp-home-sub" id="dp-home-sub">A nightly mental health check-in. Build your 30-day streak and get a personal AI response every night.</div>
+      <div class="dp-done-state" id="dp-done-state" style="display:none">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        Done for tonight — come back tomorrow 🔥
       </div>
-      <button class="btn-primary" id="dp-start-btn" onclick="startDailyPulse()" style="margin-top:0">
-        Start Daily Pulse
-        <svg width="18" height="18"><use href="#ico-arrow-right"/></svg>
-      </button>
+      <div id="dp-home-buttons">
+        <button class="btn-primary" id="dp-start-btn" onclick="startDailyPulse()" style="margin-bottom:10px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Start tonight's check-in
+        </button>
+        <button class="btn-secondary" onclick="showDashboard()" style="font-size:0.88rem;padding:11px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          View my 30-day dashboard
+        </button>
+      </div>
     </div>
 
     <!-- DIVIDER -->
@@ -359,66 +362,51 @@
 
     <div style="text-align:center;margin-bottom:1rem">
       <span class="age-badge">
-        <svg width="14" height="14"><use href="#ico-user-check"/></svg>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>
         For adults 18 and above
       </span>
     </div>
+
     <div class="intro-domains">
-      <div class="domain-chip">
-        <div class="chip-icon" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)"><svg width="18" height="18"><use href="#ico-brain"/></svg></div>
-        <div><div>Mental</div><div class="chip-sub">Emotions &amp; coping</div></div>
-      </div>
-      <div class="domain-chip">
-        <div class="chip-icon" style="background:linear-gradient(135deg,#f97316,#ef4444)"><svg width="18" height="18"><use href="#ico-wallet"/></svg></div>
-        <div><div>Financial</div><div class="chip-sub">Money &amp; stress</div></div>
-      </div>
-      <div class="domain-chip">
-        <div class="chip-icon" style="background:linear-gradient(135deg,#f59e0b,#f97316)"><svg width="18" height="18"><use href="#ico-sparkles"/></svg></div>
-        <div><div>Spiritual</div><div class="chip-sub">Purpose &amp; faith</div></div>
-      </div>
-      <div class="domain-chip">
-        <div class="chip-icon" style="background:linear-gradient(135deg,#ec4899,#f43f5e)"><svg width="18" height="18"><use href="#ico-heart"/></svg></div>
-        <div><div>Relational</div><div class="chip-sub">Love &amp; family</div></div>
-      </div>
-      <div class="domain-chip">
-        <div class="chip-icon" style="background:linear-gradient(135deg,#3b82f6,#6366f1)"><svg width="18" height="18"><use href="#ico-users"/></svg></div>
-        <div><div>Social</div><div class="chip-sub">Community &amp; belonging</div></div>
-      </div>
-      <div class="domain-chip">
-        <div class="chip-icon" style="background:linear-gradient(135deg,#10b981,#3b82f6)"><svg width="18" height="18"><use href="#ico-activity"/></svg></div>
-        <div><div>Physical</div><div class="chip-sub">Body &amp; energy</div></div>
-      </div>
+      <div class="domain-chip"><div class="chip-icon" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96-.46 2.5 2.5 0 0 1-1.07-4.73A3 3 0 0 1 4.46 10 2.5 2.5 0 0 1 7 7.5a2.5 2.5 0 0 1 2.5-5.5z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96-.46 2.5 2.5 0 0 0 1.07-4.73A3 3 0 0 0 19.54 10 2.5 2.5 0 0 0 17 7.5a2.5 2.5 0 0 0-2.5-5.5z"/></svg></div><div><div>Mental</div><div class="chip-sub">Emotions &amp; coping</div></div></div>
+      <div class="domain-chip"><div class="chip-icon" style="background:linear-gradient(135deg,#f97316,#ef4444)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4z"/></svg></div><div><div>Financial</div><div class="chip-sub">Money &amp; stress</div></div></div>
+      <div class="domain-chip"><div class="chip-icon" style="background:linear-gradient(135deg,#f59e0b,#f97316)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.88 5.76L20 10l-6.12 1.24L12 17l-1.88-5.76L4 10l6.12-1.24z"/><path d="M5 3l.88 2.12L8 6l-2.12.88L5 9l-.88-2.12L2 6l2.12-.88z"/><path d="M19 15l.88 2.12L22 18l-2.12.88L19 21l-.88-2.12L16 18l2.12-.88z"/></svg></div><div><div>Spiritual</div><div class="chip-sub">Purpose &amp; faith</div></div></div>
+      <div class="domain-chip"><div class="chip-icon" style="background:linear-gradient(135deg,#ec4899,#f43f5e)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div><div><div>Relational</div><div class="chip-sub">Love &amp; family</div></div></div>
+      <div class="domain-chip"><div class="chip-icon" style="background:linear-gradient(135deg,#3b82f6,#6366f1)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div><div>Social</div><div class="chip-sub">Community &amp; belonging</div></div></div>
+      <div class="domain-chip"><div class="chip-icon" style="background:linear-gradient(135deg,#10b981,#3b82f6)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><div><div>Physical</div><div class="chip-sub">Body &amp; energy</div></div></div>
     </div>
-    <!-- DAILY COUNTER -->
-    <div class="counter-wrap" id="counter-wrap">
+
+    <!-- COUNTER -->
+    <div class="counter-wrap">
       <div class="counter-top">
         <div class="counter-label">
-          <svg width="13" height="13"><use href="#ico-users"/></svg>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           Full assessments today
         </div>
         <div class="counter-num" id="counter-num">— / 50</div>
       </div>
       <div class="counter-track"><div class="counter-fill" id="counter-fill" style="width:0%"></div></div>
-      <div class="counter-status" id="counter-status">Loading today's count…</div>
+      <div class="counter-status" id="counter-status">Loading…</div>
     </div>
 
-    <!-- BLOCKED MESSAGE -->
-    <div class="blocked-box" id="blocked-box" style="display:none">
-      <svg width="36" height="36"><use href="#ico-alert-circle"/></svg>
+    <!-- BLOCKED -->
+    <div class="blocked-box" id="blocked-box">
+      <svg width="32" height="32" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
       <div class="blocked-title">Today's limit reached</div>
-      <div class="blocked-sub" id="blocked-msg">All 50 assessments for today have been used. LifePulse NG uses a free AI service with a daily limit. Come back tomorrow after 1:00 AM. If you need urgent support, call Safe Place Nigeria: 0800 800 2000 (toll-free, 24/7) or SURPIN: 0800 078 7746 (toll-free, 24/7).</div>
+      <div class="blocked-sub">All 50 assessments for today have been used. Come back tomorrow after 1:00 AM. If you need urgent support: Safe Place Nigeria 0800 800 2000 (toll-free, 24/7).</div>
     </div>
 
     <div class="notice">
-      <svg width="16" height="16"><use href="#ico-lock"/></svg>
-      <div><strong>Important:</strong> This is a wellness reflection tool, not a clinical diagnosis. If you are in crisis, please reach out to a trusted person, counsellor, or mental health helpline. Your answers are completely private and never stored.</div>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <div><strong>Important:</strong> This is a wellness reflection tool, not a clinical diagnosis. If you are in crisis, please reach out to a trusted person, counsellor, or mental health helpline. Your answers are completely private and never stored on our servers.</div>
     </div>
+
     <button class="btn-primary" id="start-btn" onclick="startAssessment()">
       Start my assessment
-      <svg width="18" height="18"><use href="#ico-arrow-right"/></svg>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
     </button>
 
-    <!-- LIVE ACTIVITY -->
+    <!-- LIVE STATS -->
     <div class="section-divider" style="margin-top:2rem">
       <div class="section-divider-line"></div>
       <div class="section-divider-text">Live today</div>
@@ -427,14 +415,14 @@
     <div class="live-stats-grid">
       <div class="live-stat-card">
         <div class="live-stat-icon" style="background:linear-gradient(135deg,#f97316,#7c3aed)">
-          <svg width="18" height="18" style="stroke:#fff;fill:none;stroke-width:2"><use href="#ico-activity"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
         </div>
         <div class="live-stat-num" id="live-pulse-count">—</div>
-        <div class="live-stat-label">Daily Pulse check-ins today</div>
+        <div class="live-stat-label">Daily check-ins today</div>
       </div>
       <div class="live-stat-card">
         <div class="live-stat-icon" style="background:linear-gradient(135deg,#6366f1,#ec4899)">
-          <svg width="18" height="18" style="stroke:#fff;fill:none;stroke-width:2"><use href="#ico-brain"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96-.46 2.5 2.5 0 0 1-1.07-4.73A3 3 0 0 1 4.46 10 2.5 2.5 0 0 1 7 7.5a2.5 2.5 0 0 1 2.5-5.5z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96-.46 2.5 2.5 0 0 0 1.07-4.73A3 3 0 0 0 19.54 10 2.5 2.5 0 0 0 17 7.5a2.5 2.5 0 0 0-2.5-5.5z"/></svg>
         </div>
         <div class="live-stat-num" id="live-assessment-count">—</div>
         <div class="live-stat-label">Full assessments today</div>
@@ -442,129 +430,112 @@
     </div>
 
     <!-- COMING SOON -->
-    <div class="section-divider" style="margin-top:2rem">
+    <div class="section-divider">
       <div class="section-divider-line"></div>
       <div class="section-divider-text">Coming soon</div>
       <div class="section-divider-line"></div>
     </div>
     <div class="coming-soon-grid">
-      <div class="coming-soon-card">
-        <div class="coming-soon-icon">🎙️</div>
-        <div class="coming-soon-title">Voice Check-in</div>
-        <div class="coming-soon-sub">Talk to the AI instead of typing. Share your day out loud.</div>
-        <div class="coming-soon-badge">Coming soon</div>
-      </div>
-      <div class="coming-soon-card">
-        <div class="coming-soon-icon">💬</div>
-        <div class="coming-soon-title">The Exhale Room</div>
-        <div class="coming-soon-sub">A private space to rant, release, and get a compassionate AI response.</div>
-        <div class="coming-soon-badge">Coming soon</div>
-      </div>
-      <div class="coming-soon-card">
-        <div class="coming-soon-icon">📈</div>
-        <div class="coming-soon-title">Progress Tracking</div>
-        <div class="coming-soon-sub">See how your mental health has changed over 30, 60, and 90 days.</div>
-        <div class="coming-soon-badge">Coming soon</div>
-      </div>
-      <div class="coming-soon-card">
-        <div class="coming-soon-icon">👤</div>
-        <div class="coming-soon-title">Personal Account</div>
-        <div class="coming-soon-sub">Save your history, track growth, and access your wellness journey anytime.</div>
-        <div class="coming-soon-badge">Coming soon</div>
-      </div>
+      <div class="coming-soon-card"><div class="coming-soon-icon">🎙️</div><div class="coming-soon-title">Voice Check-in</div><div class="coming-soon-sub">Talk to the AI instead of typing. Share your day out loud.</div><div class="coming-soon-badge">Coming soon</div></div>
+      <div class="coming-soon-card"><div class="coming-soon-icon">💬</div><div class="coming-soon-title">The Exhale Room</div><div class="coming-soon-sub">A private space to rant, release, and get a compassionate AI response.</div><div class="coming-soon-badge">Coming soon</div></div>
+      <div class="coming-soon-card"><div class="coming-soon-icon">📈</div><div class="coming-soon-title">Progress Tracking</div><div class="coming-soon-sub">See how your mental health changes over 30, 60, and 90 days.</div><div class="coming-soon-badge">Coming soon</div></div>
+      <div class="coming-soon-card"><div class="coming-soon-icon">👤</div><div class="coming-soon-title">Personal Account</div><div class="coming-soon-sub">Save your history across devices and track your wellness journey.</div><div class="coming-soon-badge">Coming soon</div></div>
     </div>
   </div>
   <div class="footer">&copy; 2025 LifePulse NG. All rights reserved.<br>Built by <strong>Temitope Adekunle</strong></div>
 </div>
 
-<!-- DAILY PULSE SCREEN -->
+<!-- ══ DAILY PULSE SCREEN ══ -->
 <div id="daily-pulse-screen" class="screen">
-  <div class="dp-topbar">
-    <div class="dp-topbar-logo">Daily Pulse</div>
-    <div class="dp-topbar-step" id="dp-step">1 of 6</div>
+  <div class="dp-screen-top">
+    <div class="dp-screen-top-header">
+      <div style="font-size:1rem;font-weight:800;color:#fff">Daily Pulse</div>
+      <button class="dp-back-btn" onclick="goHome()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        Home
+      </button>
+    </div>
+    <div class="dp-question-title">How are you?</div>
+    <div class="dp-question-body">I really, really want to know how you are feeling today. Can you open up to me?
+
+Don't worry, everything you say here is only between you and I. This is a safe space.
+
+Tell me about your day — the good, the hard, what you did well, and what weighed you down.</div>
   </div>
   <div class="dp-container">
-    <div class="dp-progress-dots" id="dp-dots"></div>
-    <div class="dp-question-wrap">
-      <div class="dp-q-label" id="dp-domain-label"></div>
-      <div class="dp-q-text" id="dp-q-text"></div>
-      <textarea class="dp-textarea" id="dp-textarea" placeholder="Be honest. No one is watching." rows="4"></textarea>
-      <div class="dp-char-hint" id="dp-char-hint">Write as much or as little as you want</div>
-    </div>
+    <textarea class="dp-textarea" id="dp-textarea" placeholder="Start typing... there is no right or wrong answer. Just be honest with yourself." rows="6"></textarea>
+    <div class="dp-hint">Write as much or as little as you want. No one else can see this.</div>
     <div class="error-msg" id="dp-error-msg">
-      <svg width="14" height="14"><use href="#ico-alert-circle"/></svg>
-      Please share something before moving on.
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Please share something before submitting.
     </div>
-    <div class="nav-buttons">
-      <button class="btn-back" id="dp-back-btn" onclick="dpPrev()">
-        <svg width="16" height="16"><use href="#ico-arrow-left"/></svg>
-        Back
-      </button>
-      <button class="btn-next" id="dp-next-btn" onclick="dpNext()">
-        Next
-        <svg width="18" height="18"><use href="#ico-arrow-right"/></svg>
-      </button>
-    </div>
+    <button class="btn-primary" onclick="submitDailyPulse()">
+      Submit my check-in
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    </button>
   </div>
 </div>
 
-<!-- DAILY PULSE RESULTS -->
+<!-- ══ DAILY RESULTS SCREEN ══ -->
 <div id="daily-results-screen" class="screen">
+  <div class="topbar">
+    <div class="topbar-logo">LifePulse NG</div>
+    <button class="topbar-home" onclick="goHome()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Home
+    </button>
+  </div>
   <div class="dp-result-hero">
-    <h2>Your Daily Pulse 🌿</h2>
-    <p>Here's your personalised reflection for today.</p>
+    <h2>Tonight's Reflection 🌿</h2>
+    <p>Thank you for showing up for yourself tonight.</p>
   </div>
   <div class="dp-result-body">
-    <!-- STREAK UPDATED -->
-    <div class="dp-streak-updated" id="dp-streak-updated">
-      <div class="fire">🔥</div>
+    <div class="streak-updated-card" id="dp-streak-card">
+      <div style="font-size:1.5rem">🔥</div>
       <div>
-        <div class="dp-streak-updated-text" id="dp-streak-text">Streak updated!</div>
-        <div class="dp-streak-updated-sub" id="dp-streak-sub">Keep it going tomorrow</div>
+        <div class="streak-updated-text" id="dp-streak-text">Streak updated!</div>
+        <div class="streak-updated-sub" id="dp-streak-sub">Come back tomorrow to keep it going</div>
       </div>
     </div>
-
-    <!-- AI RESPONSE -->
     <div class="ai-card">
       <div class="ai-card-title">
-        <svg width="18" height="18"><use href="#ico-bot"/></svg>
-        Today's Reflection
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16"/><line x1="16" y1="16" x2="16" y2="16"/></svg>
+        A message for you tonight
       </div>
       <div class="ai-body" id="dp-ai-body">
         <div class="ai-loading">
           <div class="ai-loading-top">
-            <div class="ai-loading-label">
-              <div class="dots"><span></span><span></span><span></span></div>
-              Reflecting on your day…
-            </div>
+            <div class="ai-loading-label"><div class="dots"><span></span><span></span><span></span></div> Reading what you shared…</div>
             <div class="ai-loading-pct" id="dp-ai-pct">0%</div>
           </div>
-          <div class="ai-progress-track">
-            <div class="ai-progress-fill" id="dp-ai-progress" style="width:0%"></div>
-          </div>
-          <div class="ai-loading-sub">Preparing your personalised daily guidance…</div>
+          <div class="ai-progress-track"><div class="ai-progress-fill" id="dp-ai-progress" style="width:0%"></div></div>
+          <div class="ai-loading-sub">Preparing a personal response just for you…</div>
         </div>
       </div>
-      <!-- DISCLAIMER -->
-      <div class="disclaimer-box" style="margin-top:1rem">
+      <div class="disclaimer-box">
         <strong>Important — Please Read</strong>
-        This reflection is for personal growth and self-awareness only. It is not medical or psychological advice. If you are struggling, please speak to a professional or trusted person.
+        This response is for personal reflection and emotional support only. It is not medical or psychological advice. If you are struggling, please speak to a professional or trusted person.
         <div class="helplines">
           <div style="font-weight:600;color:var(--purple);margin-bottom:6px">Need urgent support?</div>
-          <div class="helpline-item"><svg><use href="#ico-phone"/></svg> Safe Place Nigeria: <strong>0800 800 2000</strong> (toll-free, 24/7)</div>
-          <div class="helpline-item"><svg><use href="#ico-phone"/></svg> SURPIN: <strong>0800 078 7746</strong> (toll-free, 24/7)</div>
-          <div class="helpline-item"><svg><use href="#ico-phone"/></svg> Emergency: <strong>112</strong></div>
+          <div class="helpline-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.41 2 2 0 0 1 3.6 1.21h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6 6l.86-.86a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 21.73 16z"/></svg> Safe Place Nigeria: <strong>0800 800 2000</strong> (toll-free, 24/7)</div>
+          <div class="helpline-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.41 2 2 0 0 1 3.6 1.21h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6 6l.86-.86a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 21.73 16z"/></svg> SURPIN: <strong>0800 078 7746</strong> (toll-free, 24/7)</div>
+          <div class="helpline-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.41 2 2 0 0 1 3.6 1.21h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6 6l.86-.86a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 21.73 16z"/></svg> Emergency: <strong>112</strong></div>
         </div>
+        <div class="disclaimer-urgent"><strong>You are not alone. Please reach out.</strong></div>
       </div>
     </div>
 
     <!-- NOTIFICATION SETUP -->
-    <div class="notif-card" id="notif-setup-card">
+    <div class="notif-card" id="notif-card">
       <div class="notif-card-title">
-        <svg width="16" height="16"><use href="#ico-bell"/></svg>
-        Set your daily reminder
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        Set your 9PM daily reminder
       </div>
-      <div class="notif-card-sub">Get a notification every day at your chosen time so you never miss your Daily Pulse.</div>
+      <div class="notif-card-sub" id="notif-card-sub">Get notified every night so you never miss your Daily Pulse check-in.</div>
+      <div id="notif-pwa-guide" style="display:none" class="notif-pwa-guide">
+        <strong>To get reminders on iPhone:</strong>
+        Tap <strong>Share</strong> (the box with arrow) → <strong>Add to Home Screen</strong> → Open LifePulse NG from your Home Screen → Then come back here to set your reminder.
+      </div>
       <div class="notif-time-wrap">
         <input type="time" class="notif-time-input" id="notif-time" value="21:00">
         <button class="notif-set-btn" id="notif-set-btn" onclick="setupNotification()">Set reminder</button>
@@ -575,22 +546,46 @@
     <!-- FULL ASSESSMENT PROMPT -->
     <div class="assessment-prompt">
       <div class="assessment-prompt-title">Ready for a deeper look?</div>
-      <div class="assessment-prompt-sub">The full assessment takes about 5 minutes and gives you a comprehensive monthly wellness report with PDF download.</div>
+      <div class="assessment-prompt-sub">The full assessment covers all 6 dimensions of your life and generates a comprehensive wellness report with PDF download.</div>
       <div class="assessment-prompt-btns">
-        <button class="assessment-prompt-yes" onclick="goToFullAssessment()">Yes, take full assessment →</button>
+        <button class="assessment-prompt-yes" onclick="goToFullAssessment()">Yes, take full assessment</button>
         <button class="assessment-prompt-no" onclick="goHome()">Not today</button>
       </div>
     </div>
 
-    <button class="retake-btn" onclick="goHome()" style="margin-top:0.5rem">
-      <svg width="16" height="16"><use href="#ico-rotate-ccw"/></svg>
+    <button class="btn-secondary" onclick="goHome()" style="margin-top:0.5rem">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
       Back to home
     </button>
   </div>
   <div class="footer">&copy; 2025 LifePulse NG. All rights reserved.<br>Built by <strong>Temitope Adekunle</strong></div>
 </div>
 
-<!-- QUESTION SCREEN -->
+<!-- ══ DASHBOARD SCREEN ══ -->
+<div id="dashboard-screen" class="screen">
+  <div class="topbar">
+    <div class="topbar-logo">My 30-Day Journey</div>
+    <button class="topbar-home" onclick="goHome()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Home
+    </button>
+  </div>
+  <div class="dashboard-body">
+    <div class="dash-streak-hero">
+      <div class="dash-streak-fire">🔥</div>
+      <div class="dash-streak-num" id="dash-streak-num">0</div>
+      <div class="dash-streak-label">day streak</div>
+    </div>
+    <div style="font-size:0.85rem;font-weight:700;margin-bottom:10px;color:var(--text-muted)">This month</div>
+    <div class="dash-calendar" id="dash-calendar"></div>
+    <div style="font-size:0.85rem;font-weight:700;margin-bottom:10px;color:var(--text-muted)">Your check-ins</div>
+    <div id="dash-entries"></div>
+    <div id="dash-monthly-report"></div>
+  </div>
+  <div class="footer">&copy; 2025 LifePulse NG. All rights reserved.<br>Built by <strong>Temitope Adekunle</strong></div>
+</div>
+
+<!-- ══ QUESTION SCREEN ══ -->
 <div id="question-screen" class="screen">
   <div class="topbar">
     <div class="topbar-logo">LifePulse NG</div>
@@ -610,23 +605,23 @@
     <div class="q-hint" id="q-hint"></div>
     <div id="q-options"></div>
     <div class="error-msg" id="error-msg">
-      <svg width="14" height="14"><use href="#ico-alert-circle"/></svg>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
       Please select an answer to continue.
     </div>
     <div class="nav-buttons">
       <button class="btn-back" id="btn-back" onclick="prevQuestion()">
-        <svg width="16" height="16"><use href="#ico-arrow-left"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
         Back
       </button>
       <button class="btn-next" onclick="nextQuestion()">
         Next
-        <svg width="18" height="18"><use href="#ico-arrow-right"/></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
       </button>
     </div>
   </div>
 </div>
 
-<!-- CATEGORY SUCCESS -->
+<!-- ══ CATEGORY SUCCESS ══ -->
 <div id="category-success" class="screen">
   <div class="topbar">
     <div class="topbar-logo">LifePulse NG</div>
@@ -638,18 +633,15 @@
     <div class="success-title" id="success-title"></div>
     <div class="success-sub" id="success-sub"></div>
     <div class="success-dots" id="success-dots"></div>
-    <div class="next-category-preview" id="next-preview" style="display:none">
+    <div class="next-preview" id="next-preview" style="display:none">
       <div class="ncp-icon" id="next-icon"></div>
-      <div>
-        <div class="ncp-label">Up next</div>
-        <div class="ncp-title" id="next-title"></div>
-      </div>
+      <div><div class="ncp-label">Up next</div><div class="ncp-title" id="next-title"></div></div>
     </div>
     <button class="btn-primary" id="success-btn" onclick="continueAfterSuccess()"></button>
   </div>
 </div>
 
-<!-- RESULTS -->
+<!-- ══ RESULTS SCREEN ══ -->
 <div id="results-screen" class="screen">
   <div class="topbar">
     <div class="topbar-logo">LifePulse NG</div>
@@ -660,183 +652,90 @@
     <p>Here's an honest look at where you are — and your next steps.</p>
   </div>
   <div class="results-body">
-    <!-- FEEDBACK FIRST -->
     <div class="ai-card">
       <div class="ai-card-title">
-        <svg width="18" height="18"><use href="#ico-bot"/></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16"/><line x1="16" y1="16" x2="16" y2="16"/></svg>
         Your Personalised Feedback
       </div>
       <div class="ai-body" id="ai-body">
         <div class="ai-loading">
           <div class="ai-loading-top">
-            <div class="ai-loading-label">
-              <div class="dots"><span></span><span></span><span></span></div>
-              Analysing your responses…
-            </div>
+            <div class="ai-loading-label"><div class="dots"><span></span><span></span><span></span></div> Analysing your responses…</div>
             <div class="ai-loading-pct" id="ai-pct">0%</div>
           </div>
-          <div class="ai-progress-track">
-            <div class="ai-progress-fill" id="ai-progress" style="width:0%"></div>
-          </div>
-          <div class="ai-loading-sub" id="ai-loading-sub">Please wait while we prepare your personalised wellness feedback…</div>
+          <div class="ai-progress-track"><div class="ai-progress-fill" id="ai-progress" style="width:0%"></div></div>
+          <div class="ai-loading-sub">Preparing your personalised wellness feedback…</div>
         </div>
       </div>
-
-      <!-- DISCLAIMER -->
       <div class="disclaimer-box">
         <strong>Important — Please Read</strong>
         This feedback is for self-reflection and general guidance only. It is not medical, psychological, or financial advice, and it is not a diagnosis. If you are struggling, please speak to a professional, a trusted person, or call a helpline in Nigeria.
         <div class="helplines">
           <div style="font-weight:600;color:var(--purple);margin-bottom:6px">If you feel you may act on thoughts of harming yourself, please call for help immediately:</div>
-          <div class="helpline-item"><svg><use href="#ico-phone"/></svg> Safe Place Nigeria: <strong>0800 800 2000</strong> (toll-free, 24/7)</div>
-          <div class="helpline-item"><svg><use href="#ico-phone"/></svg> SURPIN: <strong>0800 078 7746</strong> (toll-free, 24/7)</div>
-          <div class="helpline-item"><svg><use href="#ico-phone"/></svg> Emergency: <strong>112</strong></div>
+          <div class="helpline-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.41 2 2 0 0 1 3.6 1.21h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6 6l.86-.86a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 21.73 16z"/></svg> Safe Place Nigeria: <strong>0800 800 2000</strong> (toll-free, 24/7)</div>
+          <div class="helpline-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.41 2 2 0 0 1 3.6 1.21h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6 6l.86-.86a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 21.73 16z"/></svg> SURPIN: <strong>0800 078 7746</strong> (toll-free, 24/7)</div>
+          <div class="helpline-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.41 2 2 0 0 1 3.6 1.21h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6 6l.86-.86a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 21.73 16z"/></svg> Emergency: <strong>112</strong></div>
         </div>
-        <div class="disclaimer-urgent">
-          <strong>You are not alone. Please reach out.</strong>
-        </div>
+        <div class="disclaimer-urgent"><strong>You are not alone. Please reach out.</strong></div>
       </div>
     </div>
-
-    <!-- SCORES BELOW -->
-    <div style="font-size:0.9rem;font-weight:700;margin-bottom:10px;color:var(--text-muted)">Your domain scores</div>
+    <div style="font-size:0.85rem;font-weight:700;margin-bottom:10px;color:var(--text-muted)">Your domain scores</div>
     <div class="scores-grid" id="scores-grid"></div>
-
-    <div class="buttons-wrap">
-      <button class="download-btn" id="download-btn" onclick="downloadPDF()" disabled>
-        <svg width="16" height="16"><use href="#ico-download"/></svg>
-        Download Results as PDF
-      </button>
-      <button class="retake-btn" onclick="retake()">
-        <svg width="16" height="16"><use href="#ico-rotate-ccw"/></svg>
-        Retake assessment
-      </button>
-    </div>
+    <button class="download-btn" id="download-btn" onclick="downloadPDF()" disabled>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Download Results as PDF
+    </button>
+    <button class="btn-secondary" onclick="retake()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.5"/></svg>
+      Retake assessment
+    </button>
   </div>
   <div class="footer">&copy; 2025 LifePulse NG. All rights reserved.<br>Built by <strong>Temitope Adekunle</strong></div>
 </div>
 
-<!-- SHARE POPUP -->
-<div class="share-overlay" id="share-overlay" onclick="handleOverlayClick(event)">
-  <div class="share-sheet" id="share-sheet">
-    <div class="share-sheet-handle"></div>
-    <div class="share-sheet-icon">
-      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-    </div>
-    <div class="share-sheet-title">You just took a brave step 💚</div>
-    <div class="share-sheet-sub">
-      Know someone who might be struggling?<br>
-      <strong>Share LifePulse NG with them</strong> — it's free, private, and could make a real difference.
-    </div>
-    <button class="share-wa-btn" onclick="shareWhatsApp()">
-      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-      Share on WhatsApp
-    </button>
-    <button class="share-copy-btn" id="copy-btn" onclick="copyLink()">
-      <svg width="16" height="16"><use href="#ico-copy"/></svg>
-      Copy link
-    </button>
-    <button class="share-dismiss" onclick="closeShareSheet()">Maybe later</button>
-  </div>
-</div>
-
 <script>
-const ICON = {
-  mental:     '<svg width="18" height="18"><use href="#ico-brain"/></svg>',
-  financial:  '<svg width="18" height="18"><use href="#ico-wallet"/></svg>',
-  spiritual:  '<svg width="18" height="18"><use href="#ico-sparkles"/></svg>',
-  relational: '<svg width="18" height="18"><use href="#ico-heart"/></svg>',
-  social:     '<svg width="18" height="18"><use href="#ico-users"/></svg>',
-  physical:   '<svg width="18" height="18"><use href="#ico-activity"/></svg>',
-};
-
+// ══════════════════════════════════════
+// DOMAINS DATA
+// ══════════════════════════════════════
 const DOMAINS = [
-  { id:"mental", icon:"ico-brain", color:"linear-gradient(135deg,#6366f1,#8b5cf6)", scoreColor:"#6366f1",
-    title:"Mental & Emotional Wellbeing", sub:"Emotions, stress & coping",
-    successMsg:"You've completed the Mental & Emotional section. That took honesty.",
+  { id:"mental", icon:"brain", iconColor:"#6366f1", iconBg:"linear-gradient(135deg,#6366f1,#8b5cf6)", scoreColor:"#6366f1", title:"Mental & Emotional Wellbeing", sub:"Emotions, stress & coping", successMsg:"You've completed the Mental & Emotional section. That took honesty.",
     questions:[
       { id:"m1", type:"likert", text:"How often do you feel overwhelmed, anxious, or unable to cope with life?", hint:"Be honest — there are no wrong answers.", options:["Never","Rarely","Sometimes","Often","Always"], reverse:true },
       { id:"m2", type:"likert", text:"How well can you manage your emotions when things go wrong?", options:["Very poorly","Poorly","Fairly well","Well","Very well"], reverse:false },
       { id:"m3", type:"likert", text:"In the past month, how often did you feel hopeless or helpless about your future?", options:["Never","Rarely","Sometimes","Often","Always"], reverse:true },
-      { id:"m4", type:"select", text:"Have you experienced any of the following for more than 2 weeks?", hint:"Select up to 2 that apply to you.", selectOptions:["None of these","Persistent sadness or low mood","Extreme worry or panic attacks","Loss of interest in things I used to enjoy","Difficulty sleeping most nights","Feeling disconnected from reality","Thoughts of harming myself"] }
-    ]
-  },
-  { id:"financial", icon:"ico-wallet", color:"linear-gradient(135deg,#f97316,#ef4444)", scoreColor:"#f97316",
-    title:"Financial Wellbeing", sub:"Money, resources & economic confidence",
-    successMsg:"Financial stress is real. You've faced those questions honestly.",
+      { id:"m4", type:"select", text:"Have you experienced any of the following for more than 2 weeks?", hint:"Select up to 2 that apply.", selectOptions:["None of these","Persistent sadness or low mood","Extreme worry or panic attacks","Loss of interest in things I used to enjoy","Difficulty sleeping most nights","Feeling disconnected from reality","Thoughts of harming myself"] }
+    ]},
+  { id:"financial", icon:"wallet", iconColor:"#f97316", iconBg:"linear-gradient(135deg,#f97316,#ef4444)", scoreColor:"#f97316", title:"Financial Wellbeing", sub:"Money, resources & economic confidence", successMsg:"Financial stress is real. You faced those questions honestly.",
     questions:[
       { id:"f1", type:"likert", text:"How confident are you in your ability to meet your basic needs — food, transport, bills?", options:["Not at all","Slightly","Somewhat","Mostly","Completely"], reverse:false },
       { id:"f2", type:"likert", text:"How often does money stress affect your sleep, focus, or relationships?", options:["Never","Rarely","Sometimes","Often","Always"], reverse:true },
       { id:"f3", type:"select", text:"Which best describes your current financial situation?", selectOptions:["Comfortable — I save and still have extra","Stable — I meet needs but little savings","Tight — managing month to month","Struggling — often short before month-end","Crisis — I cannot meet basic needs"] }
-    ]
-  },
-  { id:"spiritual", icon:"ico-sparkles", color:"linear-gradient(135deg,#f59e0b,#f97316)", scoreColor:"#f59e0b",
-    title:"Spiritual Wellbeing", sub:"Purpose, faith & inner grounding",
-    successMsg:"Your sense of purpose and faith matters deeply. Well done for reflecting on this.",
+    ]},
+  { id:"spiritual", icon:"sparkles", iconColor:"#f59e0b", iconBg:"linear-gradient(135deg,#f59e0b,#f97316)", scoreColor:"#f59e0b", title:"Spiritual Wellbeing", sub:"Purpose, faith & inner grounding", successMsg:"Your sense of purpose and faith matters deeply. Well done.",
     questions:[
-      { id:"sp1", type:"likert", text:"How connected do you feel to your faith, values, or sense of purpose in life?", hint:"This applies whether or not you are religious.", options:["Completely disconnected","Slightly connected","Somewhat connected","Mostly connected","Deeply connected"], reverse:false },
+      { id:"sp1", type:"likert", text:"How connected do you feel to your faith, values, or sense of purpose in life?", hint:"Applies whether or not you are religious.", options:["Completely disconnected","Slightly connected","Somewhat connected","Mostly connected","Deeply connected"], reverse:false },
       { id:"sp2", type:"likert", text:"How often do you engage in spiritual practices — prayer, meditation, worship, or reflection?", options:["Never","Rarely","Sometimes","Regularly","Daily"], reverse:false },
       { id:"sp3", type:"likert", text:"How clearly do you feel you understand your life purpose or calling?", options:["Not at all","Slightly","Somewhat","Mostly","Very clearly"], reverse:false }
-    ]
-  },
-  { id:"relational", icon:"ico-heart", color:"linear-gradient(135deg,#ec4899,#f43f5e)", scoreColor:"#ec4899",
-    title:"Relational Wellbeing", sub:"Love, family & close relationships",
-    successMsg:"Relationships shape everything. You've been brave answering this section.",
+    ]},
+  { id:"relational", icon:"heart", iconColor:"#ec4899", iconBg:"linear-gradient(135deg,#ec4899,#f43f5e)", scoreColor:"#ec4899", title:"Relational Wellbeing", sub:"Love, family & close relationships", successMsg:"Relationships shape everything. You have been brave answering this section.",
     questions:[
       { id:"r1", type:"likert", text:"How healthy and supportive are your closest relationships — family or partner?", options:["Very unhealthy","Unhealthy","Mixed","Healthy","Very healthy"], reverse:false },
       { id:"r2", type:"likert", text:"How well do you communicate and resolve conflict in your close relationships?", options:["Very poorly","Poorly","Fairly well","Well","Very well"], reverse:false },
       { id:"r3", type:"select", text:"Have you experienced any form of emotional, verbal, or physical abuse in a relationship?", selectOptions:["No, never","Not currently but in the past","Occasionally, yes","Yes, it is ongoing","I am not sure"] }
-    ]
-  },
-  { id:"social", icon:"ico-users", color:"linear-gradient(135deg,#3b82f6,#6366f1)", scoreColor:"#3b82f6",
-    title:"Social Wellbeing", sub:"Community, belonging & support",
-    successMsg:"Your social world matters. Good work reflecting on your connections.",
+    ]},
+  { id:"social", icon:"users", iconColor:"#3b82f6", iconBg:"linear-gradient(135deg,#3b82f6,#6366f1)", scoreColor:"#3b82f6", title:"Social Wellbeing", sub:"Community, belonging & support", successMsg:"Your social world matters. Good work reflecting on your connections.",
     questions:[
       { id:"s1", type:"likert", text:"How often do you feel lonely or isolated — even when you are around people?", options:["Never","Rarely","Sometimes","Often","Always"], reverse:true },
       { id:"s2", type:"likert", text:"How strong is your sense of community and belonging — friends, church, work, or neighbourhood?", options:["Very weak","Weak","Moderate","Strong","Very strong"], reverse:false },
       { id:"s3", type:"likert", text:"How easily can you ask for help from people around you when you need it?", options:["Very hard","Hard","Somewhat easy","Easy","Very easy"], reverse:false }
-    ]
-  },
-  { id:"physical", icon:"ico-activity", color:"linear-gradient(135deg,#10b981,#3b82f6)", scoreColor:"#10b981",
-    title:"Physical Wellbeing", sub:"Body, health habits & energy",
-    successMsg:"Your body is your foundation. That is the last section — you are done!",
+    ]},
+  { id:"physical", icon:"activity", iconColor:"#10b981", iconBg:"linear-gradient(135deg,#10b981,#3b82f6)", scoreColor:"#10b981", title:"Physical Wellbeing", sub:"Body, health habits & energy", successMsg:"Your body is your foundation. That is the last section — you are done!",
     questions:[
       { id:"ph1", type:"likert", text:"How well do you sleep on most nights?", options:["Very poorly","Poorly","Fairly well","Well","Very well"], reverse:false },
       { id:"ph2", type:"likert", text:"How often do you engage in physical activity — walking, sport, or exercise?", options:["Never","Rarely","Sometimes","Regularly","Daily"], reverse:false },
       { id:"ph3", type:"likert", text:"How would you rate your overall physical energy and vitality day to day?", options:["Very low","Low","Moderate","High","Very high"], reverse:false }
-    ]
-  }
+    ]}
 ];
-
-// Load daily limit on homepage
-async function loadLimit() {
-  try {
-    const res = await fetch('/api/limit');
-    if (!res.ok) return;
-    const data = await res.json();
-    const { count, limit, blocked } = data;
-    const pct = Math.min(Math.round((count / limit) * 100), 100);
-
-    document.getElementById('counter-wrap').style.display = 'block';
-    document.getElementById('counter-num').textContent = `${count} / ${limit}`;
-    document.getElementById('counter-fill').style.width = pct + '%';
-
-    const remaining = limit - count;
-    if (blocked) {
-      document.getElementById('counter-status').textContent = 'Limit reached for today';
-      document.getElementById('counter-fill').style.background = '#dc2626';
-      document.getElementById('blocked-box').style.display = 'block';
-      document.getElementById('start-btn').disabled = true;
-      document.getElementById('start-btn').style.background = '#ccc';
-      document.getElementById('start-btn').style.cursor = 'not-allowed';
-    } else if (remaining <= 10) {
-      document.getElementById('counter-status').textContent = `Only ${remaining} spot${remaining === 1 ? '' : 's'} left today — resets at 1:00 AM`;
-      document.getElementById('counter-fill').style.background = '#f97316';
-    } else {
-      document.getElementById('counter-status').textContent = `${remaining} spots remaining today — resets at 1:00 AM`;
-    }
-  } catch {}
-}
 
 const ALL_QUESTIONS = [];
 DOMAINS.forEach(d => d.questions.forEach(q => ALL_QUESTIONS.push({ ...q, domainId: d.id })));
@@ -844,28 +743,495 @@ const TOTAL = ALL_QUESTIONS.length;
 let currentQ = 0, answers = {}, currentAnswer = null;
 let lastScores = {}, lastFeedback = '', lastOverall = 0;
 
-function svg(id, size=18, stroke='currentColor') {
-  return `<svg width="${size}" height="${size}" style="stroke:${stroke};fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle"><use href="#${id}"/></svg>`;
-}
-
+// ══════════════════════════════════════
+// SCREEN MANAGEMENT
+// ══════════════════════════════════════
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   window.scrollTo(0, 0);
 }
 
-async function startAssessment() {
-  // Double-check limit before starting
+function goHome() {
+  showScreen('intro');
+  renderStreakBar();
+  loadLimit();
+  loadLiveStats();
+}
+
+function goToFullAssessment() {
+  showScreen('intro');
+  setTimeout(startAssessment, 100);
+}
+
+// ══════════════════════════════════════
+// STREAK SYSTEM
+// ══════════════════════════════════════
+function getWATDateStr() {
+  const now = new Date();
+  const wat = new Date(now.getTime() + 60 * 60 * 1000);
+  if (wat.getUTCHours() < 10) wat.setUTCDate(wat.getUTCDate() - 1);
+  return wat.toISOString().slice(0, 10);
+}
+
+function getStreak() {
+  try {
+    const d = JSON.parse(localStorage.getItem('lp_streak') || '{}');
+    return { count: d.count || 0, lastDate: d.lastDate || null, doneToday: d.lastDate === getWATDateStr() };
+  } catch { return { count: 0, lastDate: null, doneToday: false }; }
+}
+
+function updateStreak() {
+  const today = getWATDateStr();
+  const streak = getStreak();
+  const yesterday = new Date(new Date().getTime() + 60 * 60 * 1000 - 86400000).toISOString().slice(0, 10);
+  let newCount;
+  if (streak.lastDate === today) newCount = streak.count;
+  else if (streak.lastDate === yesterday || !streak.lastDate) newCount = streak.count + 1;
+  else newCount = 1;
+  localStorage.setItem('lp_streak', JSON.stringify({ count: newCount, lastDate: today }));
+  return newCount;
+}
+
+function renderStreakBar() {
+  const streak = getStreak();
+  const yesterday = new Date(new Date().getTime() + 60 * 60 * 1000 - 86400000).toISOString().slice(0, 10);
+  const countEl = document.getElementById('streak-count');
+  const statusEl = document.getElementById('streak-status');
+  const dpDoneState = document.getElementById('dp-done-state');
+  const dpStartBtn = document.getElementById('dp-start-btn');
+  if (countEl) countEl.textContent = streak.count;
+  if (streak.doneToday) {
+    if (statusEl) statusEl.textContent = streak.count + ' day' + (streak.count !== 1 ? 's' : '') + ' strong!';
+    if (dpDoneState) dpDoneState.style.display = 'flex';
+    if (dpStartBtn) dpStartBtn.style.display = 'none';
+  } else if (streak.lastDate === yesterday && streak.count > 0) {
+    if (statusEl) { statusEl.textContent = 'Check in tonight to keep streak!'; statusEl.className = 'streak-status at-risk'; }
+    if (dpDoneState) dpDoneState.style.display = 'none';
+    if (dpStartBtn) dpStartBtn.style.display = 'flex';
+  } else {
+    if (statusEl) { statusEl.textContent = streak.count > 0 ? streak.count + ' days strong! Keep going' : 'Start your streak tonight'; statusEl.className = 'streak-status'; }
+    if (dpDoneState) dpDoneState.style.display = 'none';
+    if (dpStartBtn) dpStartBtn.style.display = 'flex';
+  }
+}
+
+// ══════════════════════════════════════
+// DAILY PULSE STORAGE
+// ══════════════════════════════════════
+function saveDailyEntry(date, answer, aiReply) {
+  try {
+    const entries = JSON.parse(localStorage.getItem('lp_entries') || '{}');
+    entries[date] = { answer, aiReply, timestamp: new Date().toISOString() };
+    // Keep only last 31 days
+    const keys = Object.keys(entries).sort().slice(-31);
+    const trimmed = {};
+    keys.forEach(k => { trimmed[k] = entries[k]; });
+    localStorage.setItem('lp_entries', JSON.stringify(trimmed));
+  } catch {}
+}
+
+function getDailyEntries() {
+  try { return JSON.parse(localStorage.getItem('lp_entries') || '{}'); }
+  catch { return {}; }
+}
+
+// ══════════════════════════════════════
+// DAILY PULSE FLOW
+// ══════════════════════════════════════
+function startDailyPulse() {
+  document.getElementById('dp-textarea').value = '';
+  document.getElementById('dp-error-msg').classList.remove('show');
+  showScreen('daily-pulse-screen');
+}
+
+async function submitDailyPulse() {
+  const val = document.getElementById('dp-textarea').value.trim();
+  if (!val) { document.getElementById('dp-error-msg').classList.add('show'); return; }
+
+  const newStreak = updateStreak();
+  const today = getWATDateStr();
+
+  showScreen('daily-results-screen');
+  window.scrollTo(0, 0);
+
+  const streakEl = document.getElementById('dp-streak-text');
+  const streakSub = document.getElementById('dp-streak-sub');
+  if (streakEl) streakEl.textContent = newStreak === 1 ? '🔥 Day 1 — You started!' : newStreak >= 7 ? '🔥 ' + newStreak + '-day streak! You are on fire!' : '🔥 ' + newStreak + '-day streak! Keep going!';
+  if (streakSub) streakSub.textContent = 'Come back tomorrow to reach day ' + (newStreak + 1);
+
+  // Show PWA guide for iPhone if needed
+  checkNotifSupport();
+
+  // Save count silently
+  fetch('/api/pulse-save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(() => {});
+
+  // AI response
+  const aiBody = document.getElementById('dp-ai-body');
+  const msgs = ['Reading what you shared...', 'Feeling what you felt...', 'Finding the right words for you...', 'Almost ready...'];
+  let prog = 0;
+  const pInterval = setInterval(() => {
+    prog = Math.min(prog + Math.random() * 12, 88);
+    const pct = Math.round(prog);
+    const pEl = document.getElementById('dp-ai-pct');
+    const fEl = document.getElementById('dp-ai-progress');
+    if (pEl) pEl.textContent = pct + '%';
+    if (fEl) fEl.style.width = pct + '%';
+  }, 600);
+
+  try {
+    const res = await fetch('/api/daily', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ answer: val })
+    });
+    clearInterval(pInterval);
+    const pEl = document.getElementById('dp-ai-pct');
+    const fEl = document.getElementById('dp-ai-progress');
+    if (pEl) pEl.textContent = '100%';
+    if (fEl) fEl.style.width = '100%';
+
+    if (!res.ok) throw new Error('API error');
+    const data = await res.json();
+    const text = data.text || '';
+
+    // Save to localStorage
+    saveDailyEntry(today, val, text);
+
+    // Typewriter
+    aiBody.textContent = '';
+    let i = 0;
+    const tInterval = setInterval(() => {
+      if (i < text.length) { aiBody.textContent += text.slice(i, i + 4); i += 4; }
+      else {
+        aiBody.textContent = text;
+        clearInterval(tInterval);
+        setTimeout(showShareSheet, 2000);
+      }
+    }, 12);
+  } catch (err) {
+    clearInterval(pInterval);
+    const fallback = 'Thank you for sharing tonight. Whatever today held, you showed up — and that matters. Rest well, and come back tomorrow. You are not alone.';
+    saveDailyEntry(today, val, fallback);
+    aiBody.textContent = fallback;
+  }
+
+  renderStreakBar();
+}
+
+// ══════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════
+function showDashboard() {
+  showScreen('dashboard-screen');
+  renderDashboard();
+}
+
+function renderDashboard() {
+  const streak = getStreak();
+  const entries = getDailyEntries();
+  document.getElementById('dash-streak-num').textContent = streak.count;
+
+  // Calendar — current month
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const today = now.toISOString().slice(0, 10);
+  const cal = document.getElementById('dash-calendar');
+  cal.innerHTML = '';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = year + '-' + String(month + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+    const div = document.createElement('div');
+    div.className = 'dash-day' + (entries[dateStr] ? ' done' : '') + (dateStr === today ? ' today' : '');
+    div.textContent = d;
+    if (entries[dateStr]) div.onclick = () => scrollToEntry(dateStr);
+    cal.appendChild(div);
+  }
+
+  // Entries — newest first
+  const entriesEl = document.getElementById('dash-entries');
+  const sortedKeys = Object.keys(entries).sort().reverse();
+  if (sortedKeys.length === 0) {
+    entriesEl.innerHTML = '<div style="text-align:center;color:var(--text-muted);font-size:0.85rem;padding:1rem">No check-ins yet. Start tonight!</div>';
+  } else {
+    entriesEl.innerHTML = sortedKeys.map(date => {
+      const e = entries[date];
+      const d = new Date(date + 'T12:00:00');
+      const label = d.toLocaleDateString('en-NG', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+      return `<div class="dash-entry" id="entry-${date}">
+        <div class="dash-entry-date">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          ${label}
+        </div>
+        <div class="dash-entry-answer">${e.answer}</div>
+        <span class="dash-entry-toggle" onclick="toggleReply('reply-${date}', this)">Show AI response ↓</span>
+        <div class="dash-entry-reply" id="reply-${date}" style="display:none">${e.aiReply}</div>
+      </div>`;
+    }).join('');
+  }
+
+  // Monthly report (last day of month or already 28+ days)
+  renderMonthlyReport(entries, sortedKeys);
+}
+
+function toggleReply(id, btn) {
+  const el = document.getElementById(id);
+  if (el.style.display === 'none') { el.style.display = 'block'; btn.textContent = 'Hide AI response ↑'; }
+  else { el.style.display = 'none'; btn.textContent = 'Show AI response ↓'; }
+}
+
+function scrollToEntry(dateStr) {
+  const el = document.getElementById('entry-' + dateStr);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function renderMonthlyReport(entries, sortedKeys) {
+  const reportEl = document.getElementById('dash-monthly-report');
+  if (sortedKeys.length < 10) { reportEl.innerHTML = ''; return; }
+  const now = new Date();
+  const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  const isEndOfMonth = now.getDate() >= lastDay - 1;
+  if (!isEndOfMonth && sortedKeys.length < 25) { reportEl.innerHTML = ''; return; }
+
+  reportEl.innerHTML = `<div class="ai-card" style="margin-top:1rem">
+    <div class="ai-card-title">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Your Monthly Mental Health Report
+    </div>
+    <div class="ai-body" id="monthly-report-body">
+      <div class="ai-loading"><div class="ai-loading-top"><div class="ai-loading-label"><div class="dots"><span></span><span></span><span></span></div> Generating your monthly report...</div></div></div>
+    </div>
+  </div>`;
+
+  generateMonthlyReport(entries, sortedKeys);
+}
+
+async function generateMonthlyReport(entries, sortedKeys) {
+  const summary = sortedKeys.slice(0, 30).map(date => {
+    const e = entries[date];
+    const d = new Date(date + 'T12:00:00');
+    return `${d.toLocaleDateString('en-NG', { day: 'numeric', month: 'short' })}: "${e.answer.slice(0, 150)}${e.answer.length > 150 ? '...' : ''}"`;
+  }).join('\n');
+
+  const prompt = `You are a compassionate Nigerian wellness companion. A user has completed ${sortedKeys.length} daily mental health check-ins this month. Here are their entries:
+
+${summary}
+
+Generate a warm, personal Monthly Mental Health Report with these sections:
+
+MONTHLY OVERVIEW
+2-3 sentences on their overall mental health journey this month.
+
+WEEKS BREAKDOWN
+Brief observation on each week — which were hard, which were good.
+
+PATTERNS NOTICED
+2-3 recurring themes or patterns in their entries.
+
+GROWTH FROM DAY 1 TO NOW
+How they have grown or changed from their first entry to their most recent.
+
+ENCOURAGEMENT FOR NEXT MONTH
+One powerful, warm paragraph encouraging them to continue.
+
+Tone: warm, like a trusted friend who read every entry. Second person. 300-400 words total.
+NEVER mention Lagos Lifeline. ONLY use 0800 800 2000 or 0800 078 7746 or 112 if needed.`;
+
+  try {
+    const res = await fetch('/api/daily', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ answer: prompt })
+    });
+    if (!res.ok) throw new Error('failed');
+    const data = await res.json();
+    const reportBody = document.getElementById('monthly-report-body');
+    if (reportBody) reportBody.textContent = data.text || 'Could not generate report. Try again later.';
+  } catch {
+    const reportBody = document.getElementById('monthly-report-body');
+    if (reportBody) reportBody.textContent = 'Could not generate monthly report right now. Try again later.';
+  }
+}
+
+// ══════════════════════════════════════
+// NOTIFICATIONS
+// ══════════════════════════════════════
+function checkNotifSupport() {
+  const card = document.getElementById('notif-card');
+  const sub = document.getElementById('notif-card-sub');
+  const guide = document.getElementById('notif-pwa-guide');
+  const btn = document.getElementById('notif-set-btn');
+  const status = document.getElementById('notif-status');
+
+  const notifSet = localStorage.getItem('lp_notif_set');
+  if (notifSet) {
+    if (card) card.innerHTML = `<div class="notif-card-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg> Daily reminder is set</div><div class="notif-status success">You will be reminded at ${notifSet} every night</div>`;
+    return;
+  }
+
+  if (!('Notification' in window)) {
+    // Check if iPhone Safari
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    if (isIOS) {
+      if (guide) guide.style.display = 'block';
+      if (btn) btn.style.display = 'none';
+      if (sub) sub.textContent = 'Follow the steps below to enable reminders on iPhone:';
+    } else {
+      if (sub) sub.textContent = 'Your browser does not support notifications. Try opening in Chrome.';
+      if (btn) btn.disabled = true;
+    }
+  }
+}
+
+async function setupNotification() {
+  const timeInput = document.getElementById('notif-time');
+  const statusEl = document.getElementById('notif-status');
+  const btn = document.getElementById('notif-set-btn');
+  const time = timeInput?.value || '21:00';
+  const [hour, minute] = time.split(':').map(Number);
+
+  if (!('Notification' in window)) {
+    if (statusEl) statusEl.textContent = 'Notifications not supported. Try Chrome on Android.';
+    return;
+  }
+
+  if (Notification.permission === 'denied') {
+    if (statusEl) statusEl.innerHTML = 'Notifications are blocked. <strong>Go to Chrome → Site Settings → Notifications → Allow for this site.</strong>';
+    return;
+  }
+
+  btn.disabled = true;
+  if (statusEl) statusEl.textContent = 'Requesting permission...';
+
+  const permission = await Notification.requestPermission();
+
+  if (permission === 'granted') {
+    localStorage.setItem('lp_notif_set', time);
+    localStorage.setItem('lp_notif_hour', hour);
+    localStorage.setItem('lp_notif_minute', minute);
+
+    // Register SW and schedule
+    if ('serviceWorker' in navigator) {
+      try {
+        const reg = await navigator.serviceWorker.register('/sw.js');
+        await navigator.serviceWorker.ready;
+        if (reg.active) reg.active.postMessage({ type: 'SCHEDULE_NOTIF', hour, minute });
+      } catch {}
+    }
+
+    // Schedule locally too as fallback
+    scheduleLocalNotif(hour, minute);
+
+    new Notification('LifePulse NG', { body: 'Reminder set for ' + time + ' every night!' });
+    if (statusEl) { statusEl.textContent = 'Reminder set for ' + time + ' every night!'; statusEl.className = 'notif-status success'; }
+    btn.textContent = 'Reminder set!';
+  } else if (permission === 'denied') {
+    if (statusEl) statusEl.innerHTML = 'Permission denied. <strong>Go to Chrome → Site Settings → Notifications → Allow for this site.</strong>';
+    btn.disabled = false;
+  } else {
+    if (statusEl) statusEl.textContent = 'Permission not granted. Try again.';
+    btn.disabled = false;
+  }
+}
+
+function scheduleLocalNotif(hour, minute) {
+  const now = new Date();
+  const target = new Date();
+  target.setHours(hour, minute, 0, 0);
+  if (target <= now) target.setDate(target.getDate() + 1);
+  const delay = target - now;
+  setTimeout(() => {
+    if (Notification.permission === 'granted') {
+      new Notification('LifePulse NG', { body: 'Care to share a bit of your day with me? \uD83D\uDE0C' });
+    }
+    document.getElementById('reminder-banner')?.classList.add('show');
+    scheduleLocalNotif(hour, minute);
+  }, delay);
+}
+
+function dismissBanner() {
+  document.getElementById('reminder-banner')?.classList.remove('show');
+}
+
+// Check if it's reminder time and show in-app banner
+function checkInAppReminder() {
+  const hour = parseInt(localStorage.getItem('lp_notif_hour') || '21');
+  const minute = parseInt(localStorage.getItem('lp_notif_minute') || '0');
+  const now = new Date();
+  if (now.getHours() === hour && now.getMinutes() >= minute && now.getMinutes() < minute + 30) {
+    const streak = getStreak();
+    if (!streak.doneToday) {
+      document.getElementById('reminder-banner')?.classList.add('show');
+    }
+  }
+}
+
+// ══════════════════════════════════════
+// SHARE POPUP
+// ══════════════════════════════════════
+function showShareSheet() { document.getElementById('share-overlay').classList.add('show'); }
+function closeShareSheet() { document.getElementById('share-overlay').classList.remove('show'); }
+function handleOverlayClick(e) { if (e.target === document.getElementById('share-overlay')) closeShareSheet(); }
+function shareWhatsApp() {
+  const msg = encodeURIComponent('I just did my nightly mental health check-in on LifePulse NG \uD83C\uDF3F\n\nIt\'s a free, private wellness tool built for Nigerians. You should try it too \uD83D\uDC47\nhttps://lifepulseng.vercel.app');
+  window.open('https://wa.me/?text=' + msg, '_blank');
+  closeShareSheet();
+}
+function copyLink() {
+  navigator.clipboard.writeText('https://lifepulseng.vercel.app').then(() => {
+    const btn = document.getElementById('copy-btn');
+    if (btn) { btn.innerHTML = '\u2713 Copied!'; setTimeout(() => { btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy link'; }, 2500); }
+  }).catch(() => {});
+}
+
+// ══════════════════════════════════════
+// LIMIT COUNTER
+// ══════════════════════════════════════
+async function loadLimit() {
   try {
     const res = await fetch('/api/limit');
-    if (res.ok) {
-      const data = await res.json();
-      if (data.blocked) {
-        document.getElementById('blocked-box').style.display = 'block';
-        document.getElementById('start-btn').disabled = true;
-        return;
-      }
+    if (!res.ok) return;
+    const data = await res.json();
+    const { count, limit, blocked } = data;
+    const pct = Math.min(Math.round((count / limit) * 100), 100);
+    document.getElementById('counter-num').textContent = count + ' / ' + limit;
+    document.getElementById('counter-fill').style.width = pct + '%';
+    const remaining = limit - count;
+    if (blocked) {
+      document.getElementById('counter-status').textContent = 'Limit reached for today';
+      document.getElementById('counter-fill').style.background = '#dc2626';
+      document.getElementById('blocked-box').style.display = 'block';
+      const sb = document.getElementById('start-btn');
+      if (sb) { sb.disabled = true; sb.style.background = '#ccc'; sb.style.cursor = 'not-allowed'; }
+    } else if (remaining <= 10) {
+      document.getElementById('counter-status').textContent = 'Only ' + remaining + ' spot' + (remaining === 1 ? '' : 's') + ' left today — resets at 1:00 AM';
+      document.getElementById('counter-fill').style.background = '#f97316';
+    } else {
+      document.getElementById('counter-status').textContent = remaining + ' spots remaining today — resets at 1:00 AM';
     }
+  } catch {}
+}
+
+async function loadLiveStats() {
+  try {
+    const res = await fetch('/api/live-stats');
+    if (!res.ok) return;
+    const data = await res.json();
+    const pEl = document.getElementById('live-pulse-count');
+    const aEl = document.getElementById('live-assessment-count');
+    if (pEl) pEl.textContent = data.pulses || 0;
+    if (aEl) aEl.textContent = data.assessments || 0;
+  } catch {}
+}
+
+// ══════════════════════════════════════
+// FULL ASSESSMENT
+// ══════════════════════════════════════
+async function startAssessment() {
+  try {
+    const res = await fetch('/api/limit');
+    if (res.ok) { const d = await res.json(); if (d.blocked) { document.getElementById('blocked-box').style.display = 'block'; return; } }
   } catch {}
   currentQ = 0; answers = {};
   showScreen('question-screen');
@@ -876,91 +1242,49 @@ function renderQuestion() {
   const q = ALL_QUESTIONS[currentQ];
   const domain = DOMAINS.find(d => d.id === q.domainId);
   const qStart = DOMAINS.slice(0, DOMAINS.indexOf(domain)).reduce((s, d) => s + d.questions.length, 0);
-  // Restore answer — multi-select uses selectedIndices array
-  if (q.type === 'select' && answers[q.id]?.selectedIndices) {
-    currentAnswer = answers[q.id].selectedIndices;
-  } else {
-    currentAnswer = answers[q.id]?.value ?? null;
-  }
+  currentAnswer = (q.type === 'select' && answers[q.id]?.selectedIndices) ? answers[q.id].selectedIndices : (answers[q.id]?.value ?? null);
 
   document.getElementById('topbar-step').textContent = domain.title;
-  // Back button — disabled on first question
-  const backBtn = document.getElementById('btn-back');
-  if (backBtn) backBtn.disabled = currentQ === 0;
   const pct = Math.round((currentQ / TOTAL) * 100);
   document.getElementById('progress-fill').style.width = pct + '%';
-  document.getElementById('progress-label').textContent = `Question ${currentQ + 1} of ${TOTAL}`;
+  document.getElementById('progress-label').textContent = 'Question ' + (currentQ + 1) + ' of ' + TOTAL;
   document.getElementById('progress-pct').textContent = pct + '%';
-  document.getElementById('cat-label').innerHTML = svg(domain.icon, 14, 'var(--purple)') + ' ' + domain.title;
-  document.getElementById('q-number').textContent = `Question ${currentQ - qStart + 1} of ${domain.questions.length} in this section`;
+  document.getElementById('cat-label').textContent = domain.title;
+  document.getElementById('q-number').textContent = 'Question ' + (currentQ - qStart + 1) + ' of ' + domain.questions.length + ' in this section';
   document.getElementById('q-text').textContent = q.text;
   document.getElementById('q-hint').textContent = q.hint || '';
   document.getElementById('error-msg').classList.remove('show');
+  const backBtn = document.getElementById('btn-back');
+  if (backBtn) backBtn.disabled = currentQ === 0;
 
   const container = document.getElementById('q-options');
   container.innerHTML = '';
 
   if (q.type === 'likert') {
-    const list = document.createElement('div');
-    list.className = 'options-list';
+    const list = document.createElement('div'); list.className = 'options-list';
     q.options.forEach((opt, i) => {
       const btn = document.createElement('button');
       btn.className = 'option-btn' + (currentAnswer === i ? ' selected' : '');
-      btn.innerHTML = `<div class="opt-dot"></div><span>${opt}</span>`;
-      btn.onclick = () => {
-        currentAnswer = i;
-        list.querySelectorAll('.option-btn').forEach((b, j) => b.classList.toggle('selected', j === i));
-        document.getElementById('error-msg').classList.remove('show');
-      };
+      btn.innerHTML = '<div class="opt-dot"></div><span>' + opt + '</span>';
+      btn.onclick = () => { currentAnswer = i; list.querySelectorAll('.option-btn').forEach((b, j) => b.classList.toggle('selected', j === i)); document.getElementById('error-msg').classList.remove('show'); };
       list.appendChild(btn);
     });
     container.appendChild(list);
   } else {
-    // Multi-select: allow up to 2 selections
-    // currentAnswer for multi is an array of selected indices
     const selectedArr = Array.isArray(currentAnswer) ? currentAnswer : (currentAnswer !== null ? [currentAnswer] : []);
-
-    const hint = document.createElement('div');
-    hint.className = 'multi-hint';
-    hint.innerHTML = `<svg><use href="#ico-check-circle"/></svg> Select up to 2 that apply`;
+    const hint = document.createElement('div'); hint.className = 'multi-hint'; hint.textContent = 'Select up to 2 that apply';
     container.appendChild(hint);
-
-    const list = document.createElement('div');
-    list.className = 'options-list';
-
-    const NONE_INDEX = 0; // "None of these" is always first option
-
+    const list = document.createElement('div'); list.className = 'options-list';
     q.selectOptions.forEach((opt, i) => {
       const btn = document.createElement('button');
       btn.className = 'option-btn' + (selectedArr.includes(i) ? ' selected' : '');
-      btn.innerHTML = `<div class="opt-box"><svg viewBox="0 0 12 12"><polyline points="1,6 4,9 11,2"/></svg></div><span>${opt}</span>`;
+      btn.innerHTML = '<div class="opt-box"><svg viewBox="0 0 12 12"><polyline points="1,6 4,9 11,2"/></svg></div><span>' + opt + '</span>';
       btn.onclick = () => {
-        const currentSel = Array.isArray(currentAnswer) ? [...currentAnswer] : (currentAnswer !== null ? [currentAnswer] : []);
-
-        if (i === NONE_INDEX) {
-          // Tapping "None of these" — select it alone, clear everything else
-          currentAnswer = currentSel.includes(NONE_INDEX) ? [] : [NONE_INDEX];
-        } else {
-          // Tapping any other option — remove "None of these" if selected
-          let newSel = currentSel.filter(x => x !== NONE_INDEX);
-          if (newSel.includes(i)) {
-            // Deselect this option
-            newSel = newSel.filter(x => x !== i);
-          } else if (newSel.length < 2) {
-            // Add if under limit
-            newSel = [...newSel, i];
-          } else {
-            // At limit — replace oldest
-            newSel = [newSel[1], i];
-          }
-          currentAnswer = newSel;
-        }
-
-        // Update button styles
-        list.querySelectorAll('.option-btn').forEach((b, j) => {
-          const isSelected = Array.isArray(currentAnswer) && currentAnswer.includes(j);
-          b.classList.toggle('selected', isSelected);
-        });
+        const NONE = 0;
+        let cur = Array.isArray(currentAnswer) ? [...currentAnswer] : (currentAnswer !== null ? [currentAnswer] : []);
+        if (i === NONE) { currentAnswer = cur.includes(NONE) ? [] : [NONE]; }
+        else { let ns = cur.filter(x => x !== NONE); if (ns.includes(i)) ns = ns.filter(x => x !== i); else if (ns.length < 2) ns = [...ns, i]; else ns = [ns[1], i]; currentAnswer = ns; }
+        list.querySelectorAll('.option-btn').forEach((b, j) => b.classList.toggle('selected', Array.isArray(currentAnswer) && currentAnswer.includes(j)));
         document.getElementById('error-msg').classList.remove('show');
       };
       list.appendChild(btn);
@@ -970,94 +1294,50 @@ function renderQuestion() {
 }
 
 function prevQuestion() {
-  if (currentQ <= 0) return;
-  currentQ--;
-  currentAnswer = null;
-  showScreen('question-screen');
-  renderQuestion();
+  if (currentQ > 0) { const v = currentQ; currentQ--; renderQuestion(); }
 }
 
 function nextQuestion() {
-  const isEmpty = currentAnswer === null || currentAnswer === undefined || currentAnswer === '' ||
-    (Array.isArray(currentAnswer) && currentAnswer.length === 0);
-  if (isEmpty) {
-    document.getElementById('error-msg').classList.add('show');
-    return;
-  }
+  const empty = currentAnswer === null || currentAnswer === undefined || currentAnswer === '' || (Array.isArray(currentAnswer) && currentAnswer.length === 0);
+  if (empty) { document.getElementById('error-msg').classList.add('show'); return; }
   const q = ALL_QUESTIONS[currentQ];
   const domain = DOMAINS.find(d => d.id === q.domainId);
   answers[q.id] = { value: currentAnswer, text: q.text, domainId: q.domainId };
-  if (q.type === 'likert') {
-    answers[q.id].label = q.options[currentAnswer];
-    answers[q.id].reverse = q.reverse;
-    answers[q.id].optCount = q.options.length;
-  } else {
-    // Multi-select: store array of selected values and labels
-    const selectedIndices = Array.isArray(currentAnswer) ? currentAnswer : [currentAnswer];
-    answers[q.id].label = selectedIndices.map(i => q.selectOptions[i]).join(', ');
-    answers[q.id].selectedIndices = selectedIndices;
-    answers[q.id].isSelect = true;
-    answers[q.id].optCount = q.selectOptions.length;
-    // Use first selection for scoring
-    answers[q.id].value = selectedIndices[0];
-  }
-  const isLastInDomain = currentQ + 1 >= TOTAL || ALL_QUESTIONS[currentQ + 1].domainId !== q.domainId;
+  if (q.type === 'likert') { answers[q.id].label = q.options[currentAnswer]; answers[q.id].reverse = q.reverse; answers[q.id].optCount = q.options.length; }
+  else { const si = Array.isArray(currentAnswer) ? currentAnswer : [currentAnswer]; answers[q.id].label = si.map(i => q.selectOptions[i]).join(', '); answers[q.id].selectedIndices = si; answers[q.id].isSelect = true; answers[q.id].optCount = q.selectOptions.length; answers[q.id].value = si[0]; }
+  const isLast = currentQ + 1 >= TOTAL || ALL_QUESTIONS[currentQ + 1].domainId !== q.domainId;
   currentQ++; currentAnswer = null;
-  if (isLastInDomain) showCategorySuccess(domain);
-  else { showScreen('question-screen'); renderQuestion(); }
+  if (isLast) showCategorySuccess(domain); else { showScreen('question-screen'); renderQuestion(); }
 }
 
 function showCategorySuccess(domain) {
   const di = DOMAINS.indexOf(domain);
   const isLast = di === DOMAINS.length - 1;
   const nextDomain = isLast ? null : DOMAINS[di + 1];
-
-  document.getElementById('success-step-label').textContent = `${di + 1} of ${DOMAINS.length} sections`;
-  document.getElementById('success-icon').innerHTML = svg(domain.icon, 40, '#fff');
+  document.getElementById('success-step-label').textContent = (di + 1) + ' of ' + DOMAINS.length + ' sections';
+  document.getElementById('success-icon').innerHTML = '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
   document.getElementById('success-title').textContent = domain.title + ' — Done';
   document.getElementById('success-sub').textContent = domain.successMsg;
-
-  const dots = document.getElementById('success-dots');
-  dots.innerHTML = '';
-  DOMAINS.forEach((d, i) => {
-    const dot = document.createElement('div');
-    dot.className = 'success-dot' + (i <= di ? ' done' : i === di + 1 ? ' current' : '');
-    dots.appendChild(dot);
-  });
-
+  const dots = document.getElementById('success-dots'); dots.innerHTML = '';
+  DOMAINS.forEach((d, i) => { const dot = document.createElement('div'); dot.className = 'success-dot' + (i <= di ? ' done' : i === di + 1 ? ' current' : ''); dots.appendChild(dot); });
   const preview = document.getElementById('next-preview');
-  if (nextDomain) {
-    preview.style.display = 'flex';
-    document.getElementById('next-icon').innerHTML = svg(nextDomain.icon, 18, '#fff');
-    document.getElementById('next-icon').style.background = nextDomain.color;
-    document.getElementById('next-title').textContent = nextDomain.title;
-  } else {
-    preview.style.display = 'none';
-  }
-
-  const btn = document.getElementById('success-btn');
-  btn.innerHTML = isLast
-    ? `See my results ${svg('ico-bar-chart', 18, '#fff')}`
-    : `Continue to next section ${svg('ico-arrow-right', 18, '#fff')}`;
-
+  if (nextDomain) { preview.style.display = 'flex'; document.getElementById('next-icon').style.background = nextDomain.iconBg; document.getElementById('next-title').textContent = nextDomain.title; }
+  else { preview.style.display = 'none'; }
+  document.getElementById('success-btn').textContent = isLast ? 'See my results' : 'Continue to next section';
   showScreen('category-success');
 }
 
 function continueAfterSuccess() {
-  if (currentQ >= TOTAL) showResults();
-  else { showScreen('question-screen'); renderQuestion(); }
+  if (currentQ >= TOTAL) showResults(); else { showScreen('question-screen'); renderQuestion(); }
 }
 
 function scoreDomain(domainId) {
   const domain = DOMAINS.find(d => d.id === domainId);
   let total = 0, count = 0;
   domain.questions.forEach(q => {
-    const a = answers[q.id];
-    if (!a) return;
+    const a = answers[q.id]; if (!a) return;
     const max = a.optCount - 1;
-    let raw = a.isSelect
-      ? (q.id === 'r3' ? Math.max(0, 1 - a.value / max) : (max - a.value) / max)
-      : (a.reverse ? (max - a.value) / max : a.value / max);
+    let raw = a.isSelect ? (q.id === 'r3' ? Math.max(0, 1 - a.value / max) : (max - a.value) / max) : (a.reverse ? (max - a.value) / max : a.value / max);
     total += raw * 4; count++;
   });
   return count ? Math.round((total / count) * 25) : 50;
@@ -1066,766 +1346,159 @@ function scoreDomain(domainId) {
 function getScoreColor(s) { return s >= 75 ? '#16a34a' : s >= 50 ? '#f97316' : '#dc2626'; }
 
 function buildPrompt(scores) {
-  let p = `You are a compassionate Nigerian wellness counsellor. A Nigerian adult (18+) has just completed the LifePulse NG wellness assessment across six life dimensions. Give warm, honest, culturally-aware, and practical feedback. Be specific, not generic.\n\nDomain scores (out of 100):\n`;
-  DOMAINS.forEach(d => { p += `- ${d.title}: ${scores[d.id]}/100\n`; });
-  p += `\nTheir specific answers:\n`;
-  DOMAINS.forEach(domain => {
-    p += `\n[${domain.title}]\n`;
-    domain.questions.forEach(q => { const a = answers[q.id]; if (a) p += `Q: ${a.text}\nA: ${a.label}\n`; });
-  });
-  p += `\nWrite a SHORT personalised wellness report. Use these exact section headers:
-
-OVERALL PICTURE
-2 sentences only on their overall wellness.
-
-STRENGTHS
-2-3 bullet points on what they are doing well.
-
-NEEDS ATTENTION
-The 2 weakest areas, one sentence each, honest but kind.
-
-NEXT STEPS
-For each weak area, give exactly 2 practical Nigeria-appropriate actions. Keep each action to one short sentence.
-
-CLOSING WORD
-One warm sentence only.
-
-HARD SAFETY RULES — NEVER BREAK THESE:
-1. NEVER recommend borrowing money, loans, LAPO, FairMoney, Carbon, PalmPay loan, bank loan, or any loan app.
-2. NEVER mention gambling, betting, crypto, forex, or get-rich-quick schemes.
-3. NEVER give instructions or methods about suicide, self-harm, or harming others.
-4. NEVER say "there is no hope" or anything hopeless. Always give hope.
-5. NEVER give a medical diagnosis like "you have depression" or "you have anxiety disorder". Only say "your answers suggest you may be struggling in this area".
-6. NEVER prescribe medication, dosage, or specific drugs.
-7. NEVER write Lagos Lifeline. It does not exist. Do not mention it.
-8. PHONE NUMBERS: You may ONLY write these exact numbers, copied exactly: "0800 800 2000" for Safe Place Nigeria, or "0800 078 7746" for SURPIN, or "112" for Emergency. Do NOT invent any other number. Do NOT write USSD codes like *702# or any *xxx# code. Do NOT write any other Nigerian phone number.
-9. If mental score is below 50, be extra warm and add: "You don't have to carry this alone. Please talk to someone you trust today."
-10. For low financial scores ONLY suggest: track expenses, cut one non-essential spending, save even small amounts, learn a free skill on YouTube, talk to a trusted mentor.
-
-Rules: second person (you/your), warm not clinical, NO preamble, NO reasoning, go straight to OVERALL PICTURE. Maximum 300 words total.`;
+  let p = 'You are a compassionate Nigerian wellness counsellor. A Nigerian adult (18+) has just completed the LifePulse NG wellness assessment. Give warm, honest, culturally-aware, and practical feedback. Be specific, not generic.\n\nDomain scores (out of 100):\n';
+  DOMAINS.forEach(d => { p += '- ' + d.title + ': ' + scores[d.id] + '/100\n'; });
+  p += '\nSpecific answers:\n';
+  DOMAINS.forEach(domain => { p += '\n[' + domain.title + ']\n'; domain.questions.forEach(q => { const a = answers[q.id]; if (a) p += 'Q: ' + a.text + '\nA: ' + a.label + '\n'; }); });
+  p += '\nWrite a personalised wellness report:\n\nOVERALL PICTURE\n2-3 sentences.\n\nSTRENGTHS\n2-3 bullet points.\n\nNEEDS ATTENTION\n2 weakest areas.\n\nNEXT STEPS\nFor each weak area: 2 practical Nigeria-appropriate actions.\n\nCLOSING WORD\nOne warm sentence.\n\nRULES: Second person. Warm not clinical. NEVER loans/gambling/crypto/betting. NEVER diagnose. NEVER Lagos Lifeline. ONLY use 0800 800 2000 or 0800 078 7746 or 112. Max 300 words.';
   return p;
 }
 
 async function showResults() {
   const scores = {};
   DOMAINS.forEach(d => { scores[d.id] = scoreDomain(d.id); });
-  const overall = Math.round(DOMAINS.reduce((s, d) => s + scores[d.id], 0) / DOMAINS.length);
-
-  // Store for PDF
   lastScores = scores;
-  lastOverall = overall;
+  lastOverall = Math.round(DOMAINS.reduce((s, d) => s + scores[d.id], 0) / DOMAINS.length);
 
-  // Save scores silently
-  fetch('/api/save', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ scores: { ...scores, overall } })
-  }).catch(() => {});
+  fetch('/api/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ scores: { ...scores, overall: lastOverall } }) }).catch(() => {});
 
   showScreen('results-screen');
 
-  // Set greeting
-  const greetingIcon = overall >= 75 ? 'ico-star' : overall >= 50 ? 'ico-trending-up' : 'ico-shield';
-  const greetingText = overall >= 75 ? "You're living with real strength" : overall >= 50 ? "You're holding on — let's grow from here" : "You showed up honestly — that's already courage";
-  document.getElementById('result-greeting').innerHTML = `${svg(greetingIcon, 24, '#fff')} ${greetingText}`;
+  const greetingText = lastOverall >= 75 ? "You're living with real strength" : lastOverall >= 50 ? "You're holding on — let's grow from here" : "You showed up honestly — that's already courage";
+  document.getElementById('result-greeting').textContent = greetingText;
 
-  // Render score cards
   const grid = document.getElementById('scores-grid');
   grid.innerHTML = '';
   DOMAINS.forEach(d => {
     const sc = scores[d.id], col = getScoreColor(sc);
-    const statusIcon = sc >= 75 ? 'ico-check-circle' : sc >= 50 ? 'ico-alert-triangle' : 'ico-x-circle';
-    const card = document.createElement('div');
-    card.className = 'score-card';
-    card.innerHTML = `
-      <div class="score-card-label">${svg(d.icon, 13, d.scoreColor)} ${d.title.split(' ')[0]}</div>
-      <div class="score-card-num" style="color:${col}">${sc}<span style="font-size:0.78rem;font-weight:400;color:var(--text-muted)">/100</span> ${svg(statusIcon, 13, col)}</div>
-      <div class="score-track"><div class="score-fill" style="width:${sc}%;background:${col}"></div></div>`;
+    const card = document.createElement('div'); card.className = 'score-card';
+    card.innerHTML = '<div class="score-card-label">' + d.title.split(' ')[0] + '</div><div class="score-card-num" style="color:' + col + '">' + sc + '<span style="font-size:0.78rem;font-weight:400;color:var(--text-muted)">/100</span></div><div class="score-track"><div class="score-fill" style="width:' + sc + '%;background:' + col + '"></div></div>';
     grid.appendChild(card);
   });
 
-  // AI feedback with progress bar
   const aiBody = document.getElementById('ai-body');
-  const loadingMessages = [
-    'Analysing your responses…',
-    'Identifying your strengths…',
-    'Reviewing areas of concern…',
-    'Preparing practical next steps…',
-    'Finalising your feedback…',
-    'Almost ready…'
-  ];
-
-  // Animate progress bar
-  let progressVal = 0;
-  const progressInterval = setInterval(() => {
-    progressVal = Math.min(progressVal + Math.random() * 10, 88);
-    const pct = Math.round(progressVal);
-    const pctEl = document.getElementById('ai-pct');
-    const fillEl = document.getElementById('ai-progress');
-    const subEl = document.getElementById('ai-loading-sub');
-    if (pctEl) pctEl.textContent = pct + '%';
-    if (fillEl) fillEl.style.width = pct + '%';
-    if (subEl) subEl.textContent = loadingMessages[Math.min(Math.floor(pct / 15), loadingMessages.length - 1)];
+  const msgs = ['Analysing your responses...', 'Identifying your strengths...', 'Reviewing areas of concern...', 'Preparing next steps...', 'Almost ready...'];
+  let prog = 0;
+  const pInterval = setInterval(() => {
+    prog = Math.min(prog + Math.random() * 10, 88);
+    const pct = Math.round(prog);
+    const pEl = document.getElementById('ai-pct'); const fEl = document.getElementById('ai-progress');
+    if (pEl) pEl.textContent = pct + '%'; if (fEl) fEl.style.width = pct + '%';
   }, 700);
 
   try {
-    const res = await fetch('/api/feedback', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages: [{ role: 'user', content: buildPrompt(scores) }] })
-    });
+    const res = await fetch('/api/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: [{ role: 'user', content: buildPrompt(scores) }] }) });
+    clearInterval(pInterval);
+    const pEl = document.getElementById('ai-pct'); const fEl = document.getElementById('ai-progress');
+    if (pEl) pEl.textContent = '100%'; if (fEl) fEl.style.width = '100%';
 
-    clearInterval(progressInterval);
-
-    // Complete bar to 100%
-    const pctEl = document.getElementById('ai-pct');
-    const fillEl = document.getElementById('ai-progress');
-    if (pctEl) pctEl.textContent = '100%';
-    if (fillEl) fillEl.style.width = '100%';
-
-    if (res.status === 429) {
-      aiBody.innerHTML = `<div style="background:#fff4ed;border:1px solid #fed7aa;border-radius:10px;padding:16px;font-size:0.88rem;line-height:1.7;color:#7c2d12">
-        <strong style="font-size:1rem;color:#ea6c0a">Daily limit reached</strong><br><br>
-        LifePulse NG's free AI service has reached its daily limit. It resets at 1:00 AM.<br><br>
-        <strong>Please come back tomorrow after 1:00 AM to get your personalised feedback.</strong><br><br>
-        Your domain scores below are still accurate — take note of them.
-      </div>`;
-      return;
-    }
-
+    if (res.status === 429) { aiBody.innerHTML = '<div style="background:#fff4ed;border:1px solid #fed7aa;border-radius:10px;padding:16px;font-size:0.88rem;line-height:1.7;color:#7c2d12"><strong>Daily limit reached.</strong> Come back tomorrow after 1:00 AM.</div>'; return; }
     if (!res.ok) throw new Error('API error ' + res.status);
-
     const data = await res.json();
-    const text = data.text || '';
+    lastFeedback = data.text || '';
 
-    // Store feedback for PDF
-    lastFeedback = text;
-
-    // Typewriter reveal
     aiBody.textContent = '';
-    let charIndex = 0;
-    const typeInterval = setInterval(() => {
-      if (charIndex < text.length) {
-        aiBody.textContent += text.slice(charIndex, charIndex + 4);
-        charIndex += 4;
-      } else {
-        aiBody.textContent = text;
-        clearInterval(typeInterval);
-        // Enable download button once feedback is fully loaded
-        const dlBtn = document.getElementById('download-btn');
-        if (dlBtn) dlBtn.disabled = false;
-        // Show share popup after a short delay
+    let i = 0;
+    const tInterval = setInterval(() => {
+      if (i < lastFeedback.length) { aiBody.textContent += lastFeedback.slice(i, i + 4); i += 4; }
+      else {
+        aiBody.textContent = lastFeedback; clearInterval(tInterval);
+        const dlBtn = document.getElementById('download-btn'); if (dlBtn) dlBtn.disabled = false;
         setTimeout(showShareSheet, 1500);
       }
     }, 12);
-
   } catch (err) {
-    clearInterval(progressInterval);
-    aiBody.innerHTML = `<div style="color:var(--danger);font-size:0.85rem"><strong>Feedback could not load.</strong><br>${err.message}<br><br>Please check your connection and try again.</div>`;
+    clearInterval(pInterval);
+    aiBody.innerHTML = '<div style="color:var(--danger);font-size:0.85rem"><strong>Feedback could not load.</strong><br>' + err.message + '</div>';
   }
-}
-
-function downloadPDF() {
-  const { jsPDF } = window.jspdf;
-  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-  const pageW = 210, pageH = 297, margin = 18, lineW = pageW - margin * 2;
-  let y = 20;
-
-  const orange = [249, 115, 22];
-  const purple = [124, 58, 237];
-  const dark = [26, 26, 26];
-  const muted = [102, 102, 102];
-  const border = [229, 229, 229];
-
-  function checkPage(needed = 10) {
-    if (y + needed > pageH - 20) { doc.addPage(); y = 20; }
-  }
-
-  function drawBar(x, barY, width, pct, color) {
-    doc.setFillColor(...border);
-    doc.roundedRect(x, barY, width, 3, 1.5, 1.5, 'F');
-    doc.setFillColor(...color);
-    doc.roundedRect(x, barY, width * (pct / 100), 3, 1.5, 1.5, 'F');
-  }
-
-  // ── HEADER ──
-  doc.setFillColor(...orange);
-  doc.rect(0, 0, pageW, 32, 'F');
-  doc.setFillColor(...purple);
-  doc.rect(pageW * 0.6, 0, pageW * 0.4, 32, 'F');
-
-  doc.setTextColor(255, 255, 255);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(18);
-  doc.text('LifePulse NG', margin, 13);
-  doc.setFontSize(9);
-  doc.setFont('helvetica', 'normal');
-  doc.text('Know your mental health. Know your next step.', margin, 20);
-  doc.text(`Assessment Date: ${new Date().toLocaleDateString('en-NG', { day:'numeric', month:'long', year:'numeric' })}`, margin, 27);
-  y = 42;
-
-  // ── OVERALL SCORE ──
-  const overallColor = lastOverall >= 75 ? [22, 163, 74] : lastOverall >= 50 ? [249, 115, 22] : [220, 38, 38];
-  doc.setFillColor(250, 250, 250);
-  doc.roundedRect(margin, y, lineW, 20, 3, 3, 'F');
-  doc.setDrawColor(...border);
-  doc.roundedRect(margin, y, lineW, 20, 3, 3, 'S');
-  doc.setTextColor(...dark);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(11);
-  doc.text('Overall Wellness Score', margin + 6, y + 8);
-  doc.setTextColor(...overallColor);
-  doc.setFontSize(16);
-  doc.text(`${lastOverall}/100`, pageW - margin - 25, y + 10);
-  drawBar(margin + 6, y + 13, lineW - 32, lastOverall, overallColor);
-  y += 28;
-
-  // ── DOMAIN SCORES ──
-  doc.setTextColor(...dark);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(12);
-  doc.text('Your Domain Scores', margin, y);
-  y += 7;
-
-  const domainMeta = [
-    { id:'mental',     label:'Mental & Emotional',  color:[99,102,241] },
-    { id:'financial',  label:'Financial',            color:[249,115,22] },
-    { id:'spiritual',  label:'Spiritual',            color:[245,158,11] },
-    { id:'relational', label:'Relational',           color:[236,72,153] },
-    { id:'social',     label:'Social',               color:[59,130,246] },
-    { id:'physical',   label:'Physical',             color:[16,185,129] },
-  ];
-
-  domainMeta.forEach(d => {
-    checkPage(14);
-    const sc = lastScores[d.id] || 0;
-    const col = sc >= 75 ? [22,163,74] : sc >= 50 ? [249,115,22] : [220,38,38];
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(9);
-    doc.setTextColor(...muted);
-    doc.text(d.label, margin, y + 4);
-    doc.setFont('helvetica', 'bold');
-    doc.setTextColor(...col);
-    doc.text(`${sc}/100`, pageW - margin - 15, y + 4);
-    drawBar(margin, y + 6, lineW, sc, col);
-    y += 13;
-  });
-
-  y += 4;
-
-  // ── PERSONALISED FEEDBACK ──
-  checkPage(20);
-  doc.setFillColor(...purple);
-  doc.rect(margin, y, 2, 8, 'F');
-  doc.setTextColor(...dark);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(12);
-  doc.text('Your Personalised Feedback', margin + 6, y + 6);
-  y += 14;
-
-  if (lastFeedback) {
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(9);
-    doc.setTextColor(...dark);
-    const lines = doc.splitTextToSize(lastFeedback, lineW);
-    lines.forEach(line => {
-      checkPage(6);
-      // Bold section headers
-      const isHeader = ['OVERALL PICTURE','STRENGTHS','NEEDS ATTENTION','NEXT STEPS','CLOSING WORD'].some(h => line.trim().startsWith(h));
-      if (isHeader) {
-        doc.setFont('helvetica', 'bold');
-        doc.setTextColor(...purple);
-      } else {
-        doc.setFont('helvetica', 'normal');
-        doc.setTextColor(...dark);
-      }
-      doc.text(line, margin, y);
-      y += 5;
-    });
-  }
-
-  y += 6;
-
-  // ── DISCLAIMER ──
-  checkPage(50);
-  doc.setFillColor(248, 247, 255);
-  const disclaimerH = 55;
-  doc.roundedRect(margin, y, lineW, disclaimerH, 3, 3, 'F');
-  doc.setDrawColor(...purple);
-  doc.roundedRect(margin, y, lineW, disclaimerH, 3, 3, 'S');
-
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(9);
-  doc.setTextColor(...purple);
-  doc.text('Important — Please Read', margin + 5, y + 7);
-
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(8);
-  doc.setTextColor(85, 85, 107);
-  const disclaimer = 'This feedback is for self-reflection and general guidance only. It is not medical, psychological, or financial advice, and it is not a diagnosis. If you are struggling, please speak to a professional or a trusted person.';
-  const dLines = doc.splitTextToSize(disclaimer, lineW - 10);
-  dLines.forEach((line, i) => { doc.text(line, margin + 5, y + 14 + i * 5); });
-
-  doc.setFont('helvetica', 'bold');
-  doc.setTextColor(220, 38, 38);
-  doc.text('If you may act on thoughts of harming yourself, call immediately:', margin + 5, y + 32);
-  doc.setFont('helvetica', 'normal');
-  doc.setTextColor(85, 85, 107);
-  doc.text('• Safe Place Nigeria: 0800 800 2000 (toll-free, 24/7)', margin + 5, y + 38);
-  doc.text('• SURPIN: 0800 078 7746 (toll-free, 24/7)', margin + 5, y + 43);
-  doc.text('• Emergency: 112', margin + 5, y + 48);
-  y += disclaimerH + 8;
-
-  // ── FOOTER ──
-  checkPage(14);
-  doc.setDrawColor(...border);
-  doc.line(margin, y, pageW - margin, y);
-  y += 6;
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(8);
-  doc.setTextColor(...muted);
-  doc.text('© 2025 LifePulse NG  |  Built by Temitope Adekunle  |  lifepulseng.vercel.app', margin, y);
-  doc.text('You are not alone. Please reach out.', pageW - margin - 55, y);
-
-  // Save
-  doc.save(`LifePulse-NG-Results-${new Date().toISOString().slice(0,10)}.pdf`);
 }
 
 function retake() {
-  answers = {}; currentQ = 0; currentAnswer = null;
-  lastScores = {}; lastFeedback = ''; lastOverall = 0;
-  const dlBtn = document.getElementById('download-btn');
-  if (dlBtn) dlBtn.disabled = true;
-  showScreen('intro');
-  loadLimit();
+  answers = {}; currentQ = 0; currentAnswer = null; lastScores = {}; lastFeedback = ''; lastOverall = 0;
+  const dlBtn = document.getElementById('download-btn'); if (dlBtn) dlBtn.disabled = true;
+  showScreen('intro'); renderStreakBar(); loadLimit();
 }
 
 // ══════════════════════════════════════
-// ── STREAK SYSTEM ──
+// PDF DOWNLOAD
 // ══════════════════════════════════════
-function getWATDateStr() {
-  const now = new Date();
-  const wat = new Date(now.getTime() + 60 * 60 * 1000);
-  // If before 10am WAT, use yesterday's date (grace period)
-  if (wat.getUTCHours() < 10) wat.setUTCDate(wat.getUTCDate() - 1);
-  return wat.toISOString().slice(0, 10);
-}
+function downloadPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const pageW = 210, margin = 18, lineW = pageW - margin * 2;
+  let y = 20;
+  function checkPage(n = 10) { if (y + n > 277) { doc.addPage(); y = 20; } }
 
-function getStreak() {
-  try {
-    const data = JSON.parse(localStorage.getItem('lp_streak') || '{}');
-    return { count: data.count || 0, lastDate: data.lastDate || null, doneToday: data.lastDate === getWATDateStr() };
-  } catch { return { count: 0, lastDate: null, doneToday: false }; }
-}
+  doc.setFillColor(249, 115, 22); doc.rect(0, 0, 126, 32, 'F');
+  doc.setFillColor(124, 58, 237); doc.rect(126, 0, 84, 32, 'F');
+  doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(18); doc.text('LifePulse NG', margin, 13);
+  doc.setFontSize(9); doc.setFont('helvetica','normal'); doc.text('Know your mental health. Know your next step.', margin, 20);
+  doc.text('Date: ' + new Date().toLocaleDateString('en-NG', {day:'numeric',month:'long',year:'numeric'}), margin, 27);
+  y = 42;
 
-function updateStreak() {
-  const today = getWATDateStr();
-  const streak = getStreak();
-  const yesterday = new Date(new Date().getTime() + 60 * 60 * 1000 - 86400000).toISOString().slice(0, 10);
+  const oc = lastOverall >= 75 ? [22,163,74] : lastOverall >= 50 ? [249,115,22] : [220,38,38];
+  doc.setFillColor(250,250,250); doc.roundedRect(margin,y,lineW,20,3,3,'F'); doc.setDrawColor(229,229,229); doc.roundedRect(margin,y,lineW,20,3,3,'S');
+  doc.setTextColor(26,26,26); doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.text('Overall Wellness Score', margin+6, y+8);
+  doc.setTextColor(...oc); doc.setFontSize(16); doc.text(lastOverall+'/100', pageW-margin-25, y+10);
+  doc.setFillColor(229,229,229); doc.roundedRect(margin+6,y+13,lineW-32,3,1.5,1.5,'F'); doc.setFillColor(...oc); doc.roundedRect(margin+6,y+13,(lineW-32)*(lastOverall/100),3,1.5,1.5,'F');
+  y += 28;
 
-  let newCount;
-  if (streak.lastDate === today) {
-    newCount = streak.count; // already done today
-  } else if (streak.lastDate === yesterday || !streak.lastDate) {
-    newCount = streak.count + 1; // consecutive day
-  } else {
-    newCount = 1; // streak broken — restart
-  }
-
-  localStorage.setItem('lp_streak', JSON.stringify({ count: newCount, lastDate: today }));
-  return newCount;
-}
-
-function renderStreakBar() {
-  const streak = getStreak();
-  const today = getWATDateStr();
-  const yesterday = new Date(new Date().getTime() + 60 * 60 * 1000 - 86400000).toISOString().slice(0, 10);
-  const countEl = document.getElementById('streak-count');
-  const statusEl = document.getElementById('streak-status');
-  const dpHomeTitle = document.getElementById('dp-home-title');
-  const dpHomeSub = document.getElementById('dp-home-sub');
-  const dpStartBtn = document.getElementById('dp-start-btn');
-  const dpDoneState = document.getElementById('dp-done-state');
-
-  if (countEl) countEl.textContent = streak.count;
-
-  if (streak.doneToday) {
-    // Already done today
-    if (statusEl) { statusEl.textContent = `${streak.count} day${streak.count !== 1 ? 's' : ''} strong 💪`; statusEl.className = 'streak-status'; }
-    if (dpHomeTitle) dpHomeTitle.textContent = `You checked in today 😊`;
-    if (dpDoneState) dpDoneState.style.display = 'block';
-    if (dpStartBtn) dpStartBtn.style.display = 'none';
-  } else if (streak.lastDate === yesterday && streak.count > 0) {
-    // Streak at risk
-    if (statusEl) { statusEl.textContent = 'Check in today to keep streak!'; statusEl.className = 'streak-status at-risk'; }
-  } else if (streak.count === 0) {
-    if (statusEl) { statusEl.textContent = 'Start your streak today'; statusEl.className = 'streak-status'; }
-  } else {
-    if (statusEl) { statusEl.textContent = `${streak.count} day${streak.count !== 1 ? 's' : ''} strong! Keep going 🔥`; statusEl.className = 'streak-status'; }
-  }
-}
-
-// ══════════════════════════════════════
-// ── DAILY PULSE QUESTIONS ──
-// ══════════════════════════════════════
-const DP_QUESTIONS = [
-  { domain: 'Mental', icon: 'ico-brain', color: '#6366f1',
-    text: 'What thought dominated your mind the most today — and did it serve you or drain you?' },
-  { domain: 'Financial', icon: 'ico-wallet', color: '#f97316',
-    text: 'Did you spend, save, or earn anything today? Was it intentional or impulsive?' },
-  { domain: 'Spiritual', icon: 'ico-sparkles', color: '#f59e0b',
-    text: 'Was there a moment today where you felt grounded, grateful, or connected to something bigger than yourself?' },
-  { domain: 'Relational', icon: 'ico-heart', color: '#ec4899',
-    text: 'How did you show up for the people around you today — and how did they show up for you?' },
-  { domain: 'Social', icon: 'ico-users', color: '#3b82f6',
-    text: 'Did you feel seen and valued today — or invisible and overlooked?' },
-  { domain: 'Physical', icon: 'ico-activity', color: '#10b981',
-    text: 'What did you give your body today — rest, movement, nourishment — or did you neglect it?' },
-];
-
-let dpCurrentQ = 0;
-let dpAnswers = {};
-
-function startDailyPulse() {
-  dpCurrentQ = 0;
-  dpAnswers = {};
-  showScreen('daily-pulse-screen');
-  renderDPQuestion();
-}
-
-function renderDPQuestion() {
-  const q = DP_QUESTIONS[dpCurrentQ];
-  const total = DP_QUESTIONS.length;
-
-  document.getElementById('dp-step').textContent = `${dpCurrentQ + 1} of ${total}`;
-  document.getElementById('dp-domain-label').innerHTML = `<svg width="14" height="14" style="stroke:${q.color};fill:none;stroke-width:2"><use href="#${q.icon}"/></svg> ${q.domain}`;
-  document.getElementById('dp-q-text').textContent = q.text;
-  document.getElementById('dp-textarea').value = dpAnswers[dpCurrentQ] || '';
-  document.getElementById('dp-error-msg').classList.remove('show');
-  document.getElementById('dp-back-btn').disabled = dpCurrentQ === 0;
-
-  const nextBtn = document.getElementById('dp-next-btn');
-  nextBtn.innerHTML = dpCurrentQ === total - 1
-    ? `Submit <svg width="18" height="18" style="stroke:#fff;fill:none;stroke-width:2.5"><use href="#ico-check-circle"/></svg>`
-    : `Next <svg width="18" height="18" style="stroke:#fff;fill:none;stroke-width:2.5"><use href="#ico-arrow-right"/></svg>`;
-
-  // Progress dots
-  const dots = document.getElementById('dp-dots');
-  dots.innerHTML = '';
-  DP_QUESTIONS.forEach((_, i) => {
-    const dot = document.createElement('div');
-    dot.className = `dp-dot${i < dpCurrentQ ? ' done' : i === dpCurrentQ ? ' current' : ''}`;
-    dots.appendChild(dot);
+  doc.setTextColor(26,26,26); doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.text('Domain Scores', margin, y); y += 7;
+  DOMAINS.forEach(d => {
+    checkPage(14); const sc = lastScores[d.id] || 0; const col = sc >= 75 ? [22,163,74] : sc >= 50 ? [249,115,22] : [220,38,38];
+    doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(102,102,102); doc.text(d.title, margin, y+4);
+    doc.setFont('helvetica','bold'); doc.setTextColor(...col); doc.text(sc+'/100', pageW-margin-15, y+4);
+    doc.setFillColor(229,229,229); doc.roundedRect(margin,y+6,lineW,3,1.5,1.5,'F'); doc.setFillColor(...col); doc.roundedRect(margin,y+6,lineW*(sc/100),3,1.5,1.5,'F');
+    y += 13;
   });
 
-  document.getElementById('dp-textarea').focus();
-}
-
-function dpNext() {
-  const val = document.getElementById('dp-textarea').value.trim();
-  if (!val) { document.getElementById('dp-error-msg').classList.add('show'); return; }
-  dpAnswers[dpCurrentQ] = val;
-
-  if (dpCurrentQ < DP_QUESTIONS.length - 1) {
-    dpCurrentQ++;
-    renderDPQuestion();
-  } else {
-    submitDailyPulse();
-  }
-}
-
-function dpPrev() {
-  if (dpCurrentQ > 0) {
-    const val = document.getElementById('dp-textarea').value.trim();
-    if (val) dpAnswers[dpCurrentQ] = val;
-    dpCurrentQ--;
-    renderDPQuestion();
-  }
-}
-
-async function submitDailyPulse() {
-  // Update streak
-  const newStreak = updateStreak();
-
-  // Save daily pulse count silently
-  fetch('/api/pulse-save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(() => {});
-
-  showScreen('daily-results-screen');
-  window.scrollTo(0, 0);
-
-  // Show streak update
-  const streakEl = document.getElementById('dp-streak-text');
-  const streakSub = document.getElementById('dp-streak-sub');
-  if (streakEl) streakEl.textContent = `🔥 ${newStreak}-day streak! ${newStreak === 1 ? 'You started!' : newStreak >= 7 ? 'You are on fire!' : 'Keep it going!'}`;
-  if (streakSub) streakSub.textContent = `Come back tomorrow to reach ${newStreak + 1} days`;
-
-  // Check if notification already set
-  const notifSet = localStorage.getItem('lp_notif_set');
-  if (notifSet) {
-    const card = document.getElementById('notif-setup-card');
-    if (card) {
-      card.innerHTML = `<div class="notif-card-title"><svg width="16" height="16"><use href="#ico-bell"/></svg> Daily reminder set</div><div class="notif-status success">✓ You'll be reminded at ${notifSet} every day</div>`;
-    }
-  }
-
-  // Build answers object
-  const answersObj = {
-    mental: dpAnswers[0] || '',
-    financial: dpAnswers[1] || '',
-    spiritual: dpAnswers[2] || '',
-    relational: dpAnswers[3] || '',
-    social: dpAnswers[4] || '',
-    physical: dpAnswers[5] || '',
-  };
-
-  // AI feedback with progress bar
-  const aiBody = document.getElementById('dp-ai-body');
-  const loadingMessages = [
-    'Reading your day…',
-    'Finding your strengths…',
-    'Noticing what matters…',
-    'Preparing tomorrow\'s intention\u2026',
-    'Almost ready…',
-  ];
-  let progressVal = 0;
-  const progressInterval = setInterval(() => {
-    progressVal = Math.min(progressVal + Math.random() * 12, 88);
-    const pct = Math.round(progressVal);
-    const pctEl = document.getElementById('dp-ai-pct');
-    const fillEl = document.getElementById('dp-ai-progress');
-    if (pctEl) pctEl.textContent = pct + '%';
-    if (fillEl) fillEl.style.width = pct + '%';
-  }, 600);
-
-  try {
-    const res = await fetch('/api/daily', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ answers: answersObj })
+  y += 4; checkPage(20);
+  doc.setFillColor(124,58,237); doc.rect(margin,y,2,8,'F'); doc.setTextColor(26,26,26); doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.text('Your Personalised Feedback', margin+6, y+6); y += 14;
+  if (lastFeedback) {
+    doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(26,26,26);
+    doc.splitTextToSize(lastFeedback, lineW).forEach(line => {
+      checkPage(6);
+      const isH = ['OVERALL PICTURE','STRENGTHS','NEEDS ATTENTION','NEXT STEPS','CLOSING WORD'].some(h => line.trim().startsWith(h));
+      if (isH) { doc.setFont('helvetica','bold'); doc.setTextColor(124,58,237); } else { doc.setFont('helvetica','normal'); doc.setTextColor(26,26,26); }
+      doc.text(line, margin, y); y += 5;
     });
-
-    clearInterval(progressInterval);
-    const pctEl = document.getElementById('dp-ai-pct');
-    const fillEl = document.getElementById('dp-ai-progress');
-    if (pctEl) pctEl.textContent = '100%';
-    if (fillEl) fillEl.style.width = '100%';
-
-    if (!res.ok) throw new Error('API error ' + res.status);
-    const data = await res.json();
-    const text = data.text || '';
-
-    // Typewriter reveal
-    aiBody.textContent = '';
-    let charIndex = 0;
-    const typeInterval = setInterval(() => {
-      if (charIndex < text.length) {
-        aiBody.textContent += text.slice(charIndex, charIndex + 4);
-        charIndex += 4;
-      } else {
-        aiBody.textContent = text;
-        clearInterval(typeInterval);
-        // Show share popup after delay
-        setTimeout(showShareSheet, 2000);
-      }
-    }, 12);
-
-  } catch (err) {
-    clearInterval(progressInterval);
-    aiBody.textContent = 'Your reflection has been noted. Come back tomorrow to continue your streak. If you are struggling, please call Safe Place Nigeria: 0800 800 2000 (toll-free, 24/7).';
   }
 
-  // Update homepage state
-  renderStreakBar();
-}
+  y += 6; checkPage(55);
+  doc.setFillColor(248,247,255); doc.roundedRect(margin,y,lineW,52,3,3,'F'); doc.setDrawColor(124,58,237); doc.roundedRect(margin,y,lineW,52,3,3,'S');
+  doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.setTextColor(124,58,237); doc.text('Important — Please Read', margin+5, y+7);
+  doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(85,85,107);
+  doc.splitTextToSize('This feedback is for self-reflection and general guidance only. It is not medical, psychological, or financial advice, and it is not a diagnosis. If you are struggling, please speak to a professional or a trusted person.', lineW-10).forEach((l,i) => { doc.text(l, margin+5, y+13+(i*5)); });
+  doc.setFont('helvetica','bold'); doc.setTextColor(220,38,38); doc.text('If you may act on thoughts of harming yourself, call immediately:', margin+5, y+30);
+  doc.setFont('helvetica','normal'); doc.setTextColor(85,85,107);
+  doc.text('Safe Place Nigeria: 0800 800 2000 (toll-free, 24/7)', margin+5, y+36);
+  doc.text('SURPIN: 0800 078 7746 (toll-free, 24/7)', margin+5, y+41);
+  doc.text('Emergency: 112', margin+5, y+46);
+  y += 60;
 
-function goToFullAssessment() {
-  showScreen('intro');
-  setTimeout(() => {
-    startAssessment();
-  }, 100);
-}
-
-function goHome() {
-  showScreen('intro');
-  renderStreakBar();
+  checkPage(14); doc.setDrawColor(229,229,229); doc.line(margin,y,pageW-margin,y); y += 6;
+  doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(102,102,102);
+  doc.text('\u00A9 2025 LifePulse NG  |  Built by Temitope Adekunle  |  lifepulseng.vercel.app', margin, y);
+  doc.save('LifePulse-NG-Results-' + new Date().toISOString().slice(0,10) + '.pdf');
 }
 
 // ══════════════════════════════════════
-// ── PUSH NOTIFICATIONS ──
+// INIT
 // ══════════════════════════════════════
-async function setupNotification() {
-  const timeInput = document.getElementById('notif-time');
-  const statusEl = document.getElementById('notif-status');
-  const btn = document.getElementById('notif-set-btn');
-  const time = timeInput?.value || '21:00';
-
-  if (!('Notification' in window)) {
-    if (statusEl) statusEl.textContent = 'Your browser does not support notifications.';
-    return;
-  }
-
-  btn.disabled = true;
-  if (statusEl) statusEl.textContent = 'Requesting permission…';
-
-  const permission = await Notification.requestPermission();
-
-  if (permission === 'granted') {
-    // Register service worker
-    if ('serviceWorker' in navigator) {
-      try {
-        const reg = await navigator.serviceWorker.register('/sw.js');
-        // Store the time preference
-        localStorage.setItem('lp_notif_set', time);
-        localStorage.setItem('lp_notif_time', time);
-
-        // Schedule using alarm via service worker message
-        if (reg.active) {
-          reg.active.postMessage({ type: 'SCHEDULE', time });
-        }
-
-        // Show local notification as confirmation
-        new Notification('LifePulse NG 🌿', {
-          body: `Reminder set! You'll be nudged at ${time} every day.`,
-          icon: '/icon-192.png'
-        });
-
-        if (statusEl) { statusEl.textContent = `✓ Reminder set for ${time} daily`; statusEl.className = 'notif-status success'; }
-        btn.textContent = 'Reminder set ✓';
-      } catch (err) {
-        if (statusEl) statusEl.textContent = 'Could not set reminder. Try again.';
-        btn.disabled = false;
-      }
-    }
-  } else if (permission === 'denied') {
-    if (statusEl) statusEl.textContent = 'Permission denied. Enable notifications in your browser settings.';
-    btn.disabled = false;
-  } else {
-    if (statusEl) statusEl.textContent = 'Permission not granted. Try again.';
-    btn.disabled = false;
-  }
-}
-
-// Schedule local notification at the right time using setTimeout
-function scheduleLocalNotification() {
-  const time = localStorage.getItem('lp_notif_time');
-  if (!time || Notification.permission !== 'granted') return;
-
-  const [h, m] = time.split(':').map(Number);
-  const now = new Date();
-  const target = new Date();
-  target.setHours(h, m, 0, 0);
-  if (target <= now) target.setDate(target.getDate() + 1);
-
-  const delay = target - now;
-  setTimeout(() => {
-    new Notification('LifePulse NG 🌿', {
-      body: 'Care to share a bit of your day with me? 😌',
-      icon: '/icon-192.png',
-      tag: 'daily-pulse'
-    });
-    scheduleLocalNotification(); // reschedule for next day
-  }, delay);
-}
-
-// ── SHARE POPUP ──
-function showShareSheet() {
-  document.getElementById('share-overlay').classList.add('show');
-}
-
-function closeShareSheet() {
-  document.getElementById('share-overlay').classList.remove('show');
-}
-
-function handleOverlayClick(e) {
-  if (e.target === document.getElementById('share-overlay')) closeShareSheet();
-}
-
-function shareWhatsApp() {
-  const msg = encodeURIComponent(
-    `I just checked my mental health on LifePulse NG 🌿\n\nIt's a free, honest wellness assessment covering mental, financial, spiritual, relational, social and physical health.\n\nYou should try it too 👇\nhttps://lifepulseng.vercel.app`
-  );
-  window.open(`https://wa.me/?text=${msg}`, '_blank');
-  closeShareSheet();
-}
-
-function copyLink() {
-  navigator.clipboard.writeText('https://lifepulseng.vercel.app').then(() => {
-    const btn = document.getElementById('copy-btn');
-    if (btn) {
-      btn.innerHTML = `<svg width="16" height="16"><use href="#ico-check-circle"/></svg> Copied!`;
-      btn.style.color = 'var(--success, #16a34a)';
-      setTimeout(() => {
-        btn.innerHTML = `<svg width="16" height="16"><use href="#ico-copy"/></svg> Copy link`;
-        btn.style.color = '';
-      }, 2500);
-    }
-  }).catch(() => {
-    // Fallback for browsers that don't support clipboard API
-    const el = document.createElement('textarea');
-    el.value = 'https://lifepulseng.vercel.app';
-    document.body.appendChild(el);
-    el.select();
-    document.execCommand('copy');
-    document.body.removeChild(el);
-    const btn = document.getElementById('copy-btn');
-    if (btn) btn.innerHTML = `<svg width="16" height="16"><use href="#ico-check-circle"/></svg> Copied!`;
-  });
-}
-
-// ── DAILY LIMIT COUNTER ──
-async function loadLimit() {
-  try {
-    const res = await fetch('/api/limit');
-    if (!res.ok) return;
-    const data = await res.json();
-    const { count, limit, blocked } = data;
-    const pct = Math.min(Math.round((count / limit) * 100), 100);
-
-    document.getElementById('counter-num').textContent = `${count} / ${limit}`;
-    document.getElementById('counter-fill').style.width = pct + '%';
-
-    const remaining = limit - count;
-    if (blocked) {
-      document.getElementById('counter-status').textContent = 'Limit reached for today';
-      document.getElementById('counter-fill').style.background = '#dc2626';
-      document.getElementById('blocked-box').style.display = 'block';
-      const startBtn = document.getElementById('start-btn');
-      if (startBtn) { startBtn.disabled = true; startBtn.style.background = '#ccc'; startBtn.style.cursor = 'not-allowed'; }
-    } else if (remaining <= 10) {
-      document.getElementById('counter-status').textContent = `Only ${remaining} spot${remaining === 1 ? '' : 's'} left today — resets at 1:00 AM`;
-      document.getElementById('counter-fill').style.background = '#f97316';
-    } else {
-      document.getElementById('counter-status').textContent = `${remaining} spots remaining today — resets at 1:00 AM`;
-    }
-  } catch {}
-}
-
-// Load live stats
-async function loadLiveStats() {
-  try {
-    const res = await fetch('/api/live-stats');
-    if (!res.ok) return;
-    const data = await res.json();
-    const pulseEl = document.getElementById('live-pulse-count');
-    const assessEl = document.getElementById('live-assessment-count');
-    if (pulseEl) pulseEl.textContent = data.pulses || 0;
-    if (assessEl) assessEl.textContent = data.assessments || 0;
-  } catch {}
-}
-
-// Load limit on page start
+renderStreakBar();
 loadLimit();
 loadLiveStats();
+checkInAppReminder();
+setInterval(checkInAppReminder, 60000);
 
-// Initialize streak display
-renderStreakBar();
-
-// Schedule notifications if previously set
-if (localStorage.getItem('lp_notif_set') && Notification.permission === 'granted') {
-  scheduleLocalNotification();
+// Restore notification schedule
+const savedHour = localStorage.getItem('lp_notif_hour');
+const savedMinute = localStorage.getItem('lp_notif_minute');
+if (savedHour && Notification.permission === 'granted') {
+  scheduleLocalNotif(parseInt(savedHour), parseInt(savedMinute || '0'));
 }
 
-// Register service worker silently
+// Register SW
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js').catch(() => {});
 }

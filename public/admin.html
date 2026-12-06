@@ -5,79 +5,98 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LifePulse NG — Admin Dashboard</title>
 <style>
-  :root {
-    --orange: #f97316; --purple: #7c3aed;
-    --grad: linear-gradient(135deg, #f97316, #7c3aed);
-    --text: #1a1a1a; --text-muted: #666;
-    --border: #e5e5e5; --surface: #fff; --bg: #fafafa;
-    --danger: #dc2626; --success: #16a34a;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+:root {
+  --orange: #f97316; --purple: #7c3aed;
+  --grad: linear-gradient(135deg, #f97316, #7c3aed);
+  --text: #1a1a1a; --text-muted: #666;
+  --border: #e5e5e5; --surface: #fff; --bg: #fafafa;
+  --danger: #dc2626; --success: #16a34a;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
 
-  /* LOGIN */
-  #login { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 1.5rem; }
-  .login-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; width: 100%; max-width: 380px; }
-  .login-logo { font-size: 1.1rem; font-weight: 800; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 0.25rem; }
-  .login-sub { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.75rem; }
-  .login-label { font-size: 0.82rem; font-weight: 600; margin-bottom: 6px; display: block; }
-  .login-input { width: 100%; padding: 11px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 0.93rem; margin-bottom: 1rem; }
-  .login-input:focus { outline: none; border-color: var(--purple); }
-  .login-btn { width: 100%; background: var(--grad); color: #fff; border: none; padding: 13px; border-radius: 999px; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
-  .login-error { font-size: 0.8rem; color: var(--danger); margin-bottom: 0.75rem; display: none; }
-  .login-error.show { display: block; }
+/* LOGIN */
+#login { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 1.5rem; }
+.login-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; width: 100%; max-width: 380px; }
+.login-logo { font-size: 1.1rem; font-weight: 800; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 0.25rem; }
+.login-sub { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.75rem; }
+.login-label { font-size: 0.82rem; font-weight: 600; margin-bottom: 6px; display: block; }
+.login-input { width: 100%; padding: 11px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 0.93rem; margin-bottom: 1rem; }
+.login-input:focus { outline: none; border-color: var(--purple); }
+.login-btn { width: 100%; background: var(--grad); color: #fff; border: none; padding: 13px; border-radius: 999px; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
+.login-error { font-size: 0.8rem; color: var(--danger); margin-bottom: 0.75rem; display: none; }
+.login-error.show { display: block; }
 
-  /* DASHBOARD */
-  #dashboard { display: none; }
-  .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 1rem 1.5rem; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10; }
-  .topbar-logo { font-size: 1rem; font-weight: 800; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-  .topbar-right { display: flex; align-items: center; gap: 12px; }
-  .export-btn { display: flex; align-items: center; gap: 6px; background: none; border: 1.5px solid var(--purple); color: var(--purple); padding: 7px 16px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
-  .logout-btn { display: flex; align-items: center; gap: 6px; background: none; border: 1.5px solid var(--border); color: var(--text-muted); padding: 7px 16px; border-radius: 999px; font-size: 0.82rem; cursor: pointer; }
+/* DASHBOARD */
+#dashboard { display: none; }
+.topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 1rem 1.5rem; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10; }
+.topbar-logo { font-size: 1rem; font-weight: 800; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+.export-btn { display: flex; align-items: center; gap: 6px; background: none; border: 1.5px solid var(--purple); color: var(--purple); padding: 7px 16px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+.refresh-btn { display: flex; align-items: center; gap: 6px; background: none; border: 1.5px solid var(--border); color: var(--text-muted); padding: 7px 16px; border-radius: 999px; font-size: 0.82rem; cursor: pointer; }
+.logout-btn { display: flex; align-items: center; gap: 6px; background: none; border: 1.5px solid var(--border); color: var(--text-muted); padding: 7px 16px; border-radius: 999px; font-size: 0.82rem; cursor: pointer; }
 
-  main { max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
-  .page-title { font-size: 1.4rem; font-weight: 800; margin-bottom: 0.25rem; }
-  .page-sub { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 2rem; }
+main { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+.page-title { font-size: 1.4rem; font-weight: 800; margin-bottom: 0.25rem; }
+.page-sub { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 2rem; }
 
-  /* STAT CARDS */
-  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 2rem; }
-  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; }
-  .stat-label { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
-  .stat-label svg { width: 13px; height: 13px; stroke-width: 2; fill: none; }
-  .stat-value { font-size: 2rem; font-weight: 800; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-  .stat-sub { font-size: 0.75rem; color: var(--text-muted); margin-top: 3px; }
+/* TABS */
+.tabs { display: flex; gap: 4px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 4px; margin-bottom: 2rem; }
+.tab { flex: 1; padding: 8px; border: none; background: none; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; color: var(--text-muted); }
+.tab.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
 
-  /* DOMAIN SCORES */
-  .section-title { font-size: 1rem; font-weight: 700; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; }
-  .section-title svg { width: 16px; height: 16px; stroke: var(--purple); stroke-width: 2; fill: none; }
-  .domain-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-bottom: 2rem; }
-  .domain-row { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
-  .domain-row-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-  .domain-name { font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 7px; }
-  .domain-name svg { width: 14px; height: 14px; stroke-width: 2; fill: none; }
-  .domain-score { font-size: 1rem; font-weight: 800; }
-  .bar-track { height: 8px; background: var(--border); border-radius: 999px; overflow: hidden; }
-  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.8s ease; }
-  .score-tag { font-size: 0.7rem; margin-top: 5px; font-weight: 600; }
+/* STAT CARDS */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 2rem; }
+.stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; }
+.stat-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+.stat-icon svg { width: 18px; height: 18px; stroke: #fff; stroke-width: 2; fill: none; }
+.stat-label { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px; }
+.stat-value { font-size: 1.8rem; font-weight: 800; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.stat-sub { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
 
-  /* MONTHLY TABLE */
-  .monthly-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; margin-bottom: 2rem; overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-  th { text-align: left; font-weight: 600; color: var(--text-muted); padding: 8px 12px; border-bottom: 1px solid var(--border); }
-  td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
-  tr:last-child td { border-bottom: none; }
-  .month-bar { height: 6px; background: var(--grad); border-radius: 999px; min-width: 4px; display: inline-block; vertical-align: middle; margin-left: 8px; }
+/* SECTION */
+.section-title { font-size: 1rem; font-weight: 700; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); }
+.section-title svg { width: 16px; height: 16px; stroke: var(--purple); stroke-width: 2; fill: none; }
 
-  /* LOADING */
-  .loading { text-align: center; padding: 3rem; color: var(--text-muted); font-size: 0.9rem; }
-  .dots { display: inline-flex; gap: 5px; margin-right: 8px; }
-  .dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--orange); animation: dp 1.2s infinite; display: inline-block; }
-  .dots span:nth-child(2) { animation-delay: 0.2s; }
-  .dots span:nth-child(3) { animation-delay: 0.4s; }
-  @keyframes dp { 0%,80%,100% { opacity: 0.2; } 40% { opacity: 1; } }
+/* DOMAIN SCORES */
+.domain-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-bottom: 2rem; }
+.domain-row { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+.domain-row-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.domain-name { font-size: 0.85rem; font-weight: 600; }
+.domain-score { font-size: 1rem; font-weight: 800; }
+.bar-track { height: 8px; background: var(--border); border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 999px; }
+.score-tag { font-size: 0.7rem; margin-top: 5px; font-weight: 600; }
 
-  .empty { text-align: center; padding: 2rem; color: var(--text-muted); font-size: 0.88rem; }
-  .footer { text-align: center; padding: 1.5rem; font-size: 0.75rem; color: var(--text-muted); border-top: 1px solid var(--border); }
+/* STREAK TABLE */
+.streak-section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; margin-bottom: 1.5rem; }
+.streak-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 1rem; }
+.streak-stat { text-align: center; padding: 12px; background: var(--bg); border-radius: 10px; }
+.streak-stat-num { font-size: 1.5rem; font-weight: 800; color: var(--orange); }
+.streak-stat-label { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+
+/* TABLE */
+.table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 1.5rem; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 500px; }
+th { text-align: left; font-weight: 600; color: var(--text-muted); padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--bg); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+td { padding: 11px 14px; border-bottom: 1px solid var(--border); }
+tr:last-child td { border-bottom: none; }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+.badge-green { background: #dcfce7; color: #16a34a; }
+.badge-orange { background: #fff4ed; color: #ea6c0a; }
+.badge-red { background: #fce8e8; color: #dc2626; }
+.badge-purple { background: #f3f0ff; color: #7c3aed; }
+.month-bar { height: 6px; background: var(--grad); border-radius: 999px; min-width: 4px; display: inline-block; vertical-align: middle; margin-left: 8px; }
+
+/* LOADING */
+.loading { text-align: center; padding: 3rem; color: var(--text-muted); font-size: 0.9rem; }
+.dots { display: inline-flex; gap: 5px; margin-right: 8px; }
+.dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--orange); animation: dp 1.2s infinite; display: inline-block; }
+.dots span:nth-child(2) { animation-delay: 0.2s; }
+.dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes dp { 0%,80%,100%{opacity:.2} 40%{opacity:1} }
+.empty { text-align: center; padding: 2rem; color: var(--text-muted); font-size: 0.88rem; }
+.footer { text-align: center; padding: 1.5rem; font-size: 0.75rem; color: var(--text-muted); border-top: 1px solid var(--border); }
 </style>
 </head>
 <body>
@@ -100,11 +119,15 @@
     <div class="topbar-logo">LifePulse NG — Admin</div>
     <div class="topbar-right">
       <button class="export-btn" onclick="exportCSV()">
-        ↓
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         Export CSV
       </button>
+      <button class="refresh-btn" onclick="loadStats()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.5"/></svg>
+        Refresh
+      </button>
       <button class="logout-btn" onclick="logout()">
-        →
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
         Logout
       </button>
     </div>
@@ -114,11 +137,64 @@
     <div class="page-title">Impact Dashboard</div>
     <div class="page-sub" id="last-updated">Loading data…</div>
 
-    <div id="dashboard-content">
-      <div class="loading"><span class="dots"><span></span><span></span><span></span></span> Fetching data…</div>
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('overview', this)">Overview</button>
+      <button class="tab" onclick="switchTab('daily-pulse', this)">Daily Pulse</button>
+      <button class="tab" onclick="switchTab('assessments', this)">Full Assessments</button>
+    </div>
+
+    <!-- OVERVIEW TAB -->
+    <div id="tab-overview">
+      <div class="stat-grid" id="overview-stats"></div>
+      <div class="section-title">
+        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Today at a Glance
+      </div>
+      <div class="stat-grid" id="today-stats"></div>
+    </div>
+
+    <!-- DAILY PULSE TAB -->
+    <div id="tab-daily-pulse" style="display:none">
+      <div class="section-title">
+        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Daily Pulse Usage
+      </div>
+      <div class="streak-section">
+        <div class="streak-stats" id="pulse-streak-stats"></div>
+      </div>
+      <div class="section-title">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Monthly Breakdown — Daily Pulse
+      </div>
+      <div class="table-wrap">
+        <table id="pulse-monthly-table">
+          <thead><tr><th>Month</th><th>Check-ins</th><th>Visual</th></tr></thead>
+          <tbody id="pulse-monthly-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ASSESSMENTS TAB -->
+    <div id="tab-assessments" style="display:none">
+      <div class="section-title">
+        <svg viewBox="0 0 24 24"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96-.46 2.5 2.5 0 0 1-1.07-4.73A3 3 0 0 1 4.46 10 2.5 2.5 0 0 1 7 7.5a2.5 2.5 0 0 1 2.5-5.5z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96-.46 2.5 2.5 0 0 0 1.07-4.73A3 3 0 0 0 19.54 10 2.5 2.5 0 0 0 17 7.5a2.5 2.5 0 0 0-2.5-5.5z"/></svg>
+        Average Domain Scores
+      </div>
+      <div class="domain-grid" id="domain-grid"></div>
+      <div class="section-title">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Monthly Breakdown — Assessments
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Month</th><th>Assessments</th><th>Visual</th></tr></thead>
+          <tbody id="assessment-monthly-body"></tbody>
+        </table>
+      </div>
     </div>
   </main>
-  <div class="footer">&copy; 2025 LifePulse NG. Admin access only.</div>
+  <div class="footer">&copy; 2025 LifePulse NG — Admin Portal</div>
 </div>
 
 <script>
@@ -126,12 +202,12 @@ let adminToken = '';
 let statsData = null;
 
 const DOMAIN_META = {
-  mental:     { label: 'Mental',     lucide: 'brain',    grad: 'linear-gradient(135deg,#6366f1,#8b5cf6)' },
-  financial:  { label: 'Financial',  lucide: 'wallet',   grad: 'linear-gradient(135deg,#f97316,#ef4444)' },
-  spiritual:  { label: 'Spiritual',  lucide: 'sparkles', grad: 'linear-gradient(135deg,#f59e0b,#f97316)' },
-  relational: { label: 'Relational', lucide: 'heart',    grad: 'linear-gradient(135deg,#ec4899,#f43f5e)' },
-  social:     { label: 'Social',     lucide: 'users',    grad: 'linear-gradient(135deg,#3b82f6,#6366f1)' },
-  physical:   { label: 'Physical',   lucide: 'activity', grad: 'linear-gradient(135deg,#10b981,#3b82f6)' },
+  mental:     { label: 'Mental',     color: '#6366f1' },
+  financial:  { label: 'Financial',  color: '#f97316' },
+  spiritual:  { label: 'Spiritual',  color: '#f59e0b' },
+  relational: { label: 'Relational', color: '#ec4899' },
+  social:     { label: 'Social',     color: '#3b82f6' },
+  physical:   { label: 'Physical',   color: '#10b981' },
 };
 
 function doLogin() {
@@ -150,6 +226,15 @@ function logout() {
   document.getElementById('pwd-input').value = '';
 }
 
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-overview').style.display = 'none';
+  document.getElementById('tab-daily-pulse').style.display = 'none';
+  document.getElementById('tab-assessments').style.display = 'none';
+  document.getElementById('tab-' + tab).style.display = 'block';
+}
+
 async function loadStats() {
   try {
     const res = await fetch('/api/stats', {
@@ -163,12 +248,10 @@ async function loadStats() {
     }
     if (!res.ok) throw new Error('Server error');
     statsData = await res.json();
-
     document.getElementById('login').style.display = 'none';
     document.getElementById('dashboard').style.display = 'block';
     document.getElementById('last-updated').textContent = 'Last refreshed: ' + new Date().toLocaleString('en-NG');
     renderDashboard(statsData);
-    
   } catch (err) {
     document.getElementById('login-error').textContent = 'Could not connect. Check your setup.';
     document.getElementById('login-error').classList.add('show');
@@ -177,80 +260,10 @@ async function loadStats() {
 
 function getScoreColor(s) { return s >= 75 ? '#16a34a' : s >= 50 ? '#f97316' : '#dc2626'; }
 function getScoreLabel(s) { return s >= 75 ? 'Strong' : s >= 50 ? 'Moderate' : 'Needs attention'; }
-
-function renderDashboard(data) {
-  const { total, averages, monthly } = data;
-  const domainList = Object.keys(DOMAIN_META);
-  const overallAvg = domainList.length ? Math.round(domainList.reduce((s, d) => s + (averages[d] || 0), 0) / domainList.length) : 0;
-  const weakest = domainList.sort((a, b) => (averages[a] || 0) - (averages[b] || 0))[0];
-  const strongest = [...domainList].sort((a, b) => (averages[b] || 0) - (averages[a] || 0))[0];
-
-  const monthEntries = Object.entries(monthly).sort((a, b) => a[0].localeCompare(b[0]));
-  const maxMonth = Math.max(...monthEntries.map(e => e[1]), 1);
-
-  document.getElementById('dashboard-content').innerHTML = `
-    <!-- STAT CARDS -->
-    <div class="stat-grid">
-      <div class="stat-card">
-        <div class="stat-label">👥 Total Assessments</div>
-        <div class="stat-value">${total.toLocaleString()}</div>
-        <div class="stat-sub">All time</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">📊 Overall Average</div>
-        <div class="stat-value">${overallAvg}</div>
-        <div class="stat-sub">Out of 100</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">↓ Weakest Area</div>
-        <div class="stat-value" style="font-size:1.3rem">${DOMAIN_META[weakest]?.label || '—'}</div>
-        <div class="stat-sub">${averages[weakest] || 0}/100 avg</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">↑ Strongest Area</div>
-        <div class="stat-value" style="font-size:1.3rem">${DOMAIN_META[strongest]?.label || '—'}</div>
-        <div class="stat-sub">${averages[strongest] || 0}/100 avg</div>
-      </div>
-    </div>
-
-    <!-- DOMAIN AVERAGES -->
-    <div class="section-title"> Average Scores by Domain</div>
-    ${total === 0 ? `<div class="empty">No assessments completed yet. Share LifePulse NG to get started.</div>` : `
-    <div class="domain-grid">
-      ${Object.entries(DOMAIN_META).map(([id, meta]) => {
-        const sc = averages[id] || 0;
-        const col = getScoreColor(sc);
-        return `
-        <div class="domain-row">
-          <div class="domain-row-top">
-            <div class="domain-name"> ${meta.label}</div>
-            <div class="domain-score" style="color:${col}">${sc}/100</div>
-          </div>
-          <div class="bar-track"><div class="bar-fill" style="width:${sc}%;background:${col}"></div></div>
-          <div class="score-tag" style="color:${col}">${getScoreLabel(sc)}</div>
-        </div>`;
-      }).join('')}
-    </div>`}
-
-    <!-- MONTHLY BREAKDOWN -->
-    <div class="section-title"> Monthly Breakdown</div>
-    <div class="monthly-card">
-      ${monthEntries.length === 0 ? `<div class="empty">No monthly data yet.</div>` : `
-      <table>
-        <thead><tr><th>Month</th><th>Assessments</th><th>Visual</th></tr></thead>
-        <tbody>
-          ${monthEntries.map(([month, count]) => `
-          <tr>
-            <td>${formatMonth(month)}</td>
-            <td><strong>${count}</strong></td>
-            <td><span class="month-bar" style="width:${Math.round((count/maxMonth)*120)}px"></span></td>
-          </tr>`).join('')}
-        </tbody>
-      </table>`}
-    </div>
-  `;
-
-  
+function getScoreBadge(s) {
+  if (s >= 75) return '<span class="badge badge-green">Strong</span>';
+  if (s >= 50) return '<span class="badge badge-orange">Moderate</span>';
+  return '<span class="badge badge-red">Needs attention</span>';
 }
 
 function formatMonth(key) {
@@ -258,29 +271,157 @@ function formatMonth(key) {
   return new Date(year, parseInt(month) - 1).toLocaleString('en-NG', { month: 'long', year: 'numeric' });
 }
 
+function renderDashboard(data) {
+  const { total, averages, overallAvg, monthly, pulseTotal, pulseMonthly } = data;
+  const domainList = Object.keys(DOMAIN_META);
+  const weakest = [...domainList].sort((a, b) => (averages[a] || 0) - (averages[b] || 0))[0];
+  const strongest = [...domainList].sort((a, b) => (averages[b] || 0) - (averages[a] || 0))[0];
+
+  // Overview stats
+  document.getElementById('overview-stats').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-icon" style="background:linear-gradient(135deg,#f97316,#7c3aed)">
+        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </div>
+      <div class="stat-label">Total Daily Pulse Check-ins</div>
+      <div class="stat-value">${(pulseTotal || 0).toLocaleString()}</div>
+      <div class="stat-sub">All time</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)">
+        <svg viewBox="0 0 24 24"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96-.46 2.5 2.5 0 0 1-1.07-4.73A3 3 0 0 1 4.46 10 2.5 2.5 0 0 1 7 7.5a2.5 2.5 0 0 1 2.5-5.5z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96-.46 2.5 2.5 0 0 0 1.07-4.73A3 3 0 0 0 19.54 10 2.5 2.5 0 0 0 17 7.5a2.5 2.5 0 0 0-2.5-5.5z"/></svg>
+      </div>
+      <div class="stat-label">Total Full Assessments</div>
+      <div class="stat-value">${total.toLocaleString()}</div>
+      <div class="stat-sub">All time</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:linear-gradient(135deg,#f59e0b,#f97316)">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      </div>
+      <div class="stat-label">Overall Wellness Average</div>
+      <div class="stat-value">${overallAvg}</div>
+      <div class="stat-sub">Out of 100</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:linear-gradient(135deg,#ec4899,#f43f5e)">
+        <svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg>
+      </div>
+      <div class="stat-label">Weakest Domain</div>
+      <div class="stat-value" style="font-size:1.2rem">${DOMAIN_META[weakest]?.label || '—'}</div>
+      <div class="stat-sub">${averages[weakest] || 0}/100 avg</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:linear-gradient(135deg,#10b981,#3b82f6)">
+        <svg viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+      </div>
+      <div class="stat-label">Strongest Domain</div>
+      <div class="stat-value" style="font-size:1.2rem">${DOMAIN_META[strongest]?.label || '—'}</div>
+      <div class="stat-sub">${averages[strongest] || 0}/100 avg</div>
+    </div>
+  `;
+
+  // Today stats
+  const monthEntries = Object.entries(monthly || {}).sort((a,b) => b[0].localeCompare(a[0]));
+  const pulseMonthEntries = Object.entries(pulseMonthly || {}).sort((a,b) => b[0].localeCompare(a[0]));
+  const todayKey = new Date().toISOString().slice(0,7);
+  const todayAssessments = monthly?.[new Date().toISOString().slice(0,10)] || monthEntries.find(([k]) => k === todayKey)?.[1] || 0;
+  const todayPulse = pulseMonthly?.[todayKey] || 0;
+
+  document.getElementById('today-stats').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-label">Daily Pulse Today</div>
+      <div class="stat-value">${todayPulse}</div>
+      <div class="stat-sub">Check-ins</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Assessments Today</div>
+      <div class="stat-value">${todayAssessments}</div>
+      <div class="stat-sub">Out of 50 limit</div>
+    </div>
+  `;
+
+  // Daily Pulse tab
+  document.getElementById('pulse-streak-stats').innerHTML = `
+    <div class="streak-stat">
+      <div class="streak-stat-num">${(pulseTotal || 0).toLocaleString()}</div>
+      <div class="streak-stat-label">Total check-ins</div>
+    </div>
+    <div class="streak-stat">
+      <div class="streak-stat-num">${pulseMonthEntries.length}</div>
+      <div class="streak-stat-label">Active months</div>
+    </div>
+    <div class="streak-stat">
+      <div class="streak-stat-num">${pulseMonthEntries.length > 0 ? Math.round(pulseTotal / pulseMonthEntries.length) : 0}</div>
+      <div class="streak-stat-label">Avg per month</div>
+    </div>
+  `;
+
+  const maxPulse = Math.max(...pulseMonthEntries.map(e => e[1]), 1);
+  document.getElementById('pulse-monthly-body').innerHTML = pulseMonthEntries.length === 0
+    ? '<tr><td colspan="3" class="empty">No daily pulse data yet.</td></tr>'
+    : pulseMonthEntries.map(([month, count]) => `
+      <tr>
+        <td><strong>${formatMonth(month)}</strong></td>
+        <td><span class="badge badge-purple">${count}</span></td>
+        <td><span class="month-bar" style="width:${Math.round((count/maxPulse)*120)}px"></span></td>
+      </tr>`).join('');
+
+  // Domain scores
+  document.getElementById('domain-grid').innerHTML = total === 0
+    ? '<div class="empty">No assessments completed yet.</div>'
+    : Object.entries(DOMAIN_META).map(([id, meta]) => {
+        const sc = averages[id] || 0; const col = getScoreColor(sc);
+        return `<div class="domain-row">
+          <div class="domain-row-top">
+            <div class="domain-name">${meta.label}</div>
+            <div class="domain-score" style="color:${col}">${sc}/100</div>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:${sc}%;background:${col}"></div></div>
+          <div class="score-tag" style="color:${col}">${getScoreLabel(sc)}</div>
+        </div>`;
+      }).join('');
+
+  // Assessment monthly
+  const maxMonth = Math.max(...monthEntries.map(e => e[1]), 1);
+  document.getElementById('assessment-monthly-body').innerHTML = monthEntries.length === 0
+    ? '<tr><td colspan="3" class="empty">No monthly data yet.</td></tr>'
+    : monthEntries.map(([month, count]) => `
+      <tr>
+        <td><strong>${formatMonth(month)}</strong></td>
+        <td><span class="badge badge-green">${count}</span></td>
+        <td><span class="month-bar" style="width:${Math.round((count/maxMonth)*120)}px"></span></td>
+      </tr>`).join('');
+}
+
 function exportCSV() {
   if (!statsData) return;
-  const { total, averages, monthly } = statsData;
+  const { total, averages, monthly, pulseTotal, pulseMonthly } = statsData;
   const rows = [
     ['LifePulse NG — Impact Report'],
     ['Generated', new Date().toLocaleString('en-NG')],
     [],
-    ['Total Assessments', total],
+    ['OVERVIEW'],
+    ['Total Daily Pulse Check-ins', pulseTotal || 0],
+    ['Total Full Assessments', total],
     [],
+    ['DOMAIN AVERAGES'],
     ['Domain', 'Average Score (/100)', 'Status'],
-    ...Object.entries(DOMAIN_META).map(([id, meta]) => [
-      meta.label, averages[id] || 0, getScoreLabel(averages[id] || 0)
-    ]),
+    ...Object.entries(DOMAIN_META).map(([id, meta]) => [meta.label, averages[id] || 0, averages[id] >= 75 ? 'Strong' : averages[id] >= 50 ? 'Moderate' : 'Needs attention']),
     [],
+    ['DAILY PULSE — MONTHLY'],
+    ['Month', 'Check-ins'],
+    ...Object.entries(pulseMonthly || {}).sort().map(([m, c]) => [formatMonth(m), c]),
+    [],
+    ['ASSESSMENTS — MONTHLY'],
     ['Month', 'Assessments'],
-    ...Object.entries(monthly).sort().map(([m, c]) => [formatMonth(m), c])
+    ...Object.entries(monthly || {}).sort().map(([m, c]) => [formatMonth(m), c])
   ];
-
   const csv = rows.map(r => r.join(',')).join('\n');
   const blob = new Blob([csv], { type: 'text/csv' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = url; a.download = `lifepulse-report-${new Date().toISOString().slice(0,10)}.csv`;
+  a.href = url; a.download = 'lifepulse-report-' + new Date().toISOString().slice(0,10) + '.csv';
   a.click(); URL.revokeObjectURL(url);
 }
 

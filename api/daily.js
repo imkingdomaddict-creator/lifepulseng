@@ -10,11 +10,13 @@ const BANNED_PHRASES = [
   'there is no hope', 'you should end it', 'lagos lifeline'
 ];
 
-const SAFE_FALLBACK = `I hear you, and I'm glad you showed up tonight.
+const SAFE_FALLBACK = `Thank you for sharing tonight — I read every word you wrote.
 
-Whatever today held — the good, the hard, the in-between — you made it through. That matters more than you know.
+I wasn't able to generate a fully personalised response right now due to a temporary service issue, but please know this: the fact that you showed up and reflected on your day is already a powerful act of self-care.
 
-Tomorrow is a fresh page. You don't have to carry today's weight into it. Sleep well, and come back tomorrow. I'll be here.
+Whatever today held — the wins, the struggles, the quiet moments — you made it through. That matters.
+
+Come back tomorrow and try again. Your streak is saved and your entry is recorded. Sleep well tonight.
 
 You are not alone. If you ever feel overwhelmed, please reach out: Safe Place Nigeria: 0800 800 2000 (toll-free, 24/7).`;
 
@@ -31,9 +33,9 @@ function sanitize(text) {
 }
 
 const MODELS = [
-  'nvidia/nemotron-3.5-lightning:free',
   'nvidia/nemotron-3-ultra-550b-a55b:free',
   'baidu/ernie-5.5-flash-preview:free',
+  'nvidia/nemotron-3.5-super-vl-instruct:free',
   'liquid/lfm3-1.7b:free',
 ];
 
@@ -85,7 +87,7 @@ HARD RULES:
 
   async function tryModel(model) {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 25000);
+    const timeout = setTimeout(() => controller.abort(), 45000);
     try {
       const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST',

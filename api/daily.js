@@ -12,7 +12,7 @@ const BANNED_PHRASES = [
 
 const SAFE_FALLBACK = `Thank you for sharing tonight — I read every word you wrote.
 
-I wasn't able to generate a fully personalised response right now due to a temporary service issue, but please know this: the fact that you showed up and reflected on your day is already a powerful act of self-care.
+I was not able to generate a fully personalised response right now due to a temporary service issue, but please know this: the fact that you showed up and reflected on your day is already a powerful act of self-care.
 
 Whatever today held — the wins, the struggles, the quiet moments — you made it through. That matters.
 
@@ -32,10 +32,10 @@ function sanitize(text) {
   ).filter((s, i, arr) => s !== SAFE_HELPLINE || arr[i - 1] !== SAFE_HELPLINE).join(' ');
 }
 
+// Use streaming so Vercel does not time out waiting for full response
 const MODELS = [
   'nvidia/nemotron-3-ultra-550b-a55b:free',
   'baidu/ernie-5.5-flash-preview:free',
-  'nvidia/nemotron-3.5-super-vl-instruct:free',
   'liquid/lfm3-1.7b:free',
 ];
 
@@ -83,13 +83,15 @@ HARD RULES:
 - ONLY use these numbers if needed: Safe Place Nigeria 0800 800 2000 or SURPIN 0800 078 7746 or Emergency 112
 - If their answer suggests serious distress or self-harm thoughts, be extra gentle and add the helpline numbers
 - Do NOT start with "I" — start with something warm like "What you shared..." or "Tonight..." or "Reading what you wrote..."
-- Length: 200-300 words. Genuine and personal.`;
+- Length: 200-300 words. Genuine and personal. NO reasoning or thinking text — go straight to the response.`;
 
-  async function tryModel(model) {
+  // Try each model with streaming
+  for (const model of MODELS) {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 45000);
+    const timeout = setTimeout(() => controller.abort(), 28000);
+
     try {
-      const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      const upstream = await fetch('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST',
         signal: controller.signal,
         headers: {
@@ -100,40 +102,66 @@ HARD RULES:
         },
         body: JSON.stringify({
           model,
-          max_tokens: 1000,
-          stream: false,
+          max_tokens: 800,
+          stream: true,
           messages: [{ role: 'user', content: prompt }],
         }),
       });
-      clearTimeout(timeout);
-      return res;
-    } catch { clearTimeout(timeout); return null; }
-  }
 
-  let upstream = null;
-  for (const model of MODELS) {
-    const res = await tryModel(model);
-    if (res && res.ok) { upstream = res; break; }
-    if (res && res.status === 429) {
-      return new Response(JSON.stringify({ error: 'rate_limit' }), {
-        status: 429, headers: { 'Content-Type': 'application/json', ...cors }
+      clearTimeout(timeout);
+
+      if (!upstream.ok) {
+        if (upstream.status === 429) {
+          return new Response(JSON.stringify({ error: 'rate_limit' }), {
+            status: 429, headers: { 'Content-Type': 'application/json', ...cors }
+          });
+        }
+        continue; // try next model
+      }
+
+      // Stream and collect full text
+      const reader = upstream.body.getReader();
+      const dec = new TextDecoder();
+      let buf = '';
+      let fullText = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        const lines = buf.split('\n');
+        buf = lines.pop();
+        for (const line of lines) {
+          if (!line.startsWith('data: ')) continue;
+          const data = line.slice(6).trim();
+          if (data === '[DONE]') continue;
+          try {
+            const parsed = JSON.parse(data);
+            const delta = parsed.choices?.[0]?.delta?.content;
+            if (delta) fullText += delta;
+          } catch {}
+        }
+      }
+
+      if (!fullText || fullText.trim().length < 20) continue; // too short, try next
+
+      // Safety filters
+      const lower = fullText.toLowerCase();
+      const hasBanned = BANNED_PHRASES.some(p => lower.includes(p));
+      const finalText = hasBanned ? SAFE_FALLBACK : sanitize(fullText);
+
+      return new Response(JSON.stringify({ text: finalText }), {
+        headers: { 'Content-Type': 'application/json', ...cors }
       });
+
+    } catch {
+      clearTimeout(timeout);
+      continue; // try next model
     }
   }
 
-  if (!upstream) return new Response(JSON.stringify({ text: SAFE_FALLBACK }), {
-    headers: { 'Content-Type': 'application/json', ...cors }
-  });
-
-  const data = await upstream.json();
-  let text = data.choices?.[0]?.message?.content || SAFE_FALLBACK;
-
-  const lower = text.toLowerCase();
-  const hasBanned = BANNED_PHRASES.some(p => lower.includes(p));
-  if (hasBanned) text = SAFE_FALLBACK;
-  else text = sanitize(text);
-
-  return new Response(JSON.stringify({ text }), {
+  // All models failed
+  return new Response(JSON.stringify({ text: SAFE_FALLBACK }), {
     headers: { 'Content-Type': 'application/json', ...cors }
   });
 }

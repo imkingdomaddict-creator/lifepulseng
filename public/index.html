@@ -271,6 +271,26 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; b
 .reminder-banner-btn { background: rgba(255,255,255,0.25); border: none; color: #fff; padding: 6px 14px; border-radius: 999px; font-size: 0.8rem; cursor: pointer; white-space: nowrap; }
 .reminder-close { background: none; border: none; color: rgba(255,255,255,0.8); font-size: 1.2rem; cursor: pointer; padding: 0 4px; }
 
+/* ── ONBOARDING GUIDE ── */
+.onboard-card { border-radius: 14px; padding: 1.25rem; margin-bottom: 1.25rem; border: 1.5px solid; }
+.onboard-card.ios { background: #f0f9ff; border-color: #bae6fd; }
+.onboard-card.android { background: #f0fdf4; border-color: #bbf7d0; }
+.onboard-card.streak-warn { background: #fff4ed; border-color: #fed7aa; }
+.onboard-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.onboard-icon { font-size: 1.3rem; }
+.onboard-title { font-size: 0.92rem; font-weight: 800; }
+.onboard-title.ios { color: #0369a1; }
+.onboard-title.android { color: #16a34a; }
+.onboard-title.streak { color: var(--orange-dark); }
+.onboard-steps { list-style: none; padding: 0; }
+.onboard-steps li { font-size: 0.82rem; color: var(--text); line-height: 1.6; padding: 5px 0; display: flex; align-items: flex-start; gap: 8px; border-bottom: 1px solid rgba(0,0,0,0.05); }
+.onboard-steps li:last-child { border-bottom: none; }
+.onboard-step-num { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 800; color: #fff; flex-shrink: 0; margin-top: 1px; }
+.onboard-step-num.ios { background: #0369a1; }
+.onboard-step-num.android { background: #16a34a; }
+.onboard-step-num.streak { background: var(--orange); }
+.onboard-dismiss { display: block; width: 100%; background: none; border: none; font-size: 0.75rem; color: var(--text-muted); cursor: pointer; padding: 8px 0 0; text-align: right; }
+
 /* ── FOOTER ── */
 .footer { text-align: center; padding: 1.5rem; font-size: 0.75rem; color: var(--text-muted); border-top: 1px solid var(--border); margin-top: auto; }
 </style>
@@ -328,6 +348,9 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; b
       </div>
       <div class="streak-status" id="streak-status">Start your streak tonight</div>
     </div>
+
+    <!-- ONBOARDING GUIDE — device specific, dismissable -->
+    <div id="onboard-guide"></div>
 
     <!-- DAILY PULSE -->
     <div class="dp-home-card">
@@ -742,6 +765,100 @@ DOMAINS.forEach(d => d.questions.forEach(q => ALL_QUESTIONS.push({ ...q, domainI
 const TOTAL = ALL_QUESTIONS.length;
 let currentQ = 0, answers = {}, currentAnswer = null;
 let lastScores = {}, lastFeedback = '', lastOverall = 0;
+
+// ══════════════════════════════════════
+// ONBOARDING GUIDE
+// ══════════════════════════════════════
+function renderOnboardingGuide() {
+  const container = document.getElementById('onboard-guide');
+  if (!container) return;
+
+  // Check if already dismissed
+  const dismissed = localStorage.getItem('lp_onboard_dismissed');
+  if (dismissed) { container.innerHTML = ''; return; }
+
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  const isAndroid = /Android/.test(navigator.userAgent);
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+  const notifGranted = Notification.permission === 'granted';
+
+  let html = '';
+
+  // iOS guide — only show if not already installed as PWA
+  if (isIOS && !isStandalone) {
+    html += `
+    <div class="onboard-card ios" id="ios-guide">
+      <div class="onboard-header">
+        <div class="onboard-icon">📱</div>
+        <div class="onboard-title ios">iPhone Users — Enable Daily Reminders</div>
+      </div>
+      <ul class="onboard-steps">
+        <li><span class="onboard-step-num ios">1</span><span>Tap the <strong>Share button</strong> at the bottom of your Safari browser (the box with an arrow pointing up)</span></li>
+        <li><span class="onboard-step-num ios">2</span><span>Scroll down and tap <strong>"Add to Home Screen"</strong></span></li>
+        <li><span class="onboard-step-num ios">3</span><span>Tap <strong>"Add"</strong> in the top right corner</span></li>
+        <li><span class="onboard-step-num ios">4</span><span>Open <strong>LifePulse NG from your Home Screen</strong> (not from Safari) every time you use it</span></li>
+        <li><span class="onboard-step-num ios">5</span><span>Once opened from Home Screen, come back to <strong>set your 9PM daily reminder</strong> after your first check-in</span></li>
+      </ul>
+      <button class="onboard-dismiss" onclick="dismissGuide('ios-guide')">Got it, dismiss ✕</button>
+    </div>`;
+  }
+
+  // Android guide — show if notifications not yet granted
+  if (isAndroid && !notifGranted && !isStandalone) {
+    html += `
+    <div class="onboard-card android" id="android-guide">
+      <div class="onboard-header">
+        <div class="onboard-icon">🤖</div>
+        <div class="onboard-title android">Android Users — Enable Daily Reminders</div>
+      </div>
+      <ul class="onboard-steps">
+        <li><span class="onboard-step-num android">1</span><span>Open LifePulse NG in <strong>Google Chrome</strong> (not Samsung Internet or Opera)</span></li>
+        <li><span class="onboard-step-num android">2</span><span>Complete your first Daily Pulse check-in tonight</span></li>
+        <li><span class="onboard-step-num android">3</span><span>Tap <strong>"Set reminder"</strong> and when Chrome asks, tap <strong>"Allow"</strong></span></li>
+        <li><span class="onboard-step-num android">4</span><span>You will get a notification at <strong>9PM every night</strong> — even when Chrome is closed</span></li>
+        <li><span class="onboard-step-num android">5</span><span>If you accidentally tapped "Block", go to <strong>Chrome → Settings → Site Settings → Notifications → lifepulseng.vercel.app → Allow</strong></span></li>
+      </ul>
+      <button class="onboard-dismiss" onclick="dismissGuide('android-guide')">Got it, dismiss ✕</button>
+    </div>`;
+  }
+
+  // Streak warning — always show for first time users
+  const streak = getStreak();
+  const streakWarnDismissed = localStorage.getItem('lp_streak_warn_dismissed');
+  if (!streakWarnDismissed) {
+    html += `
+    <div class="onboard-card streak-warn" id="streak-guide">
+      <div class="onboard-header">
+        <div class="onboard-icon">🔥</div>
+        <div class="onboard-title streak">Important — Keep Your Streak Safe</div>
+      </div>
+      <ul class="onboard-steps">
+        <li><span class="onboard-step-num streak">1</span><span>Always use <strong>the same phone and the same browser</strong> for your Daily Pulse. Your streak is saved on your device — switching devices will reset it.</span></li>
+        <li><span class="onboard-step-num streak">2</span><span>Do <strong>not clear your browser data or cache</strong> — this will erase your streak and check-in history.</span></li>
+        <li><span class="onboard-step-num streak">3</span><span>Your check-in grace period extends until <strong>10:00 AM the next morning</strong> — so if you miss tonight, you can still check in before 10AM tomorrow.</span></li>
+        <li><span class="onboard-step-num streak">4</span><span>iPhone users: <strong>always open from your Home Screen</strong> (not Safari browser) to keep your streak consistent.</span></li>
+      </ul>
+      <button class="onboard-dismiss" onclick="dismissGuide('streak-guide', 'lp_streak_warn_dismissed')">Understood, dismiss ✕</button>
+    </div>`;
+  }
+
+  container.innerHTML = html;
+}
+
+function dismissGuide(id, storageKey) {
+  const el = document.getElementById(id);
+  if (el) {
+    el.style.opacity = '0';
+    el.style.transition = 'opacity 0.3s ease';
+    setTimeout(() => { el.style.display = 'none'; }, 300);
+  }
+  if (storageKey) {
+    localStorage.setItem(storageKey, '1');
+  } else {
+    // For iOS and Android guides, dismiss both together
+    localStorage.setItem('lp_onboard_dismissed', '1');
+  }
+}
 
 // ══════════════════════════════════════
 // SCREEN MANAGEMENT
@@ -1502,6 +1619,9 @@ if (savedHour && Notification.permission === 'granted') {
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js').catch(() => {});
 }
+
+// Render onboarding guide
+renderOnboardingGuide();
 </script>
 </body>
 </html>

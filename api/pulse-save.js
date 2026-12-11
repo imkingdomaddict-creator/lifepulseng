@@ -1,4 +1,4 @@
-export const config = { runtime: 'edge' };
+export const cofig = { runtime: 'edge' };
 
 // A "Daily Pulse day" runs 10:00 AM to 10:00 AM WAT, matching the streak grace period in the app
 function pulseDate() {

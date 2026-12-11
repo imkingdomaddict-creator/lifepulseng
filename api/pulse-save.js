@@ -1,10 +1,10 @@
 export const config = { runtime: 'edge' };
 
-function getWATDate() {
-  const now = new Date();
-  const wat = new Date(now.getTime() + 60 * 60 * 1000);
-  if (wat.getUTCHours() < 1) wat.setUTCDate(wat.getUTCDate() - 1);
-  return wat.toISOString().slice(0, 10);
+// A "Daily Pulse day" runs 10:00 AM to 10:00 AM WAT, matching the streak grace period in the app
+function pulseDate() {
+  const d = new Date(Date.now() + 3600000);
+  if (d.getUTCHours() < 10) d.setUTCDate(d.getUTCDate() - 1);
+  return d.toISOString().slice(0, 10);
 }
 
 export default async function handler(req) {
@@ -13,36 +13,37 @@ export default async function handler(req) {
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
   };
+  const json = (o, s = 200) => new Response(JSON.stringify(o), {
+    status: s, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...cors }
+  });
 
   if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
-  if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
+  if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
 
-  const supabaseUrl = process.env.SUPABASE_URL;
-  const supabaseKey = process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_ANON_KEY;
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_ANON_KEY;
+  if (!url || !key) return json({ ok: false, error: 'Supabase not configured' }, 500);
 
-  if (!supabaseUrl || !supabaseKey) {
-    return new Response(JSON.stringify({ ok: true }), {
-      headers: { 'Content-Type': 'application/json', ...cors }
-    });
+  let b = {};
+  try { b = await req.json(); } catch {}
+  const deviceId = typeof b.deviceId === 'string' ? b.deviceId.slice(0, 64) : '';
+  const streak = Math.max(1, Math.min(parseInt(b.streak) || 1, 400));
+  const date = pulseDate();
+
+  const headers = { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' };
+  const rpc = (name, args) => fetch(`${url}/rest/v1/rpc/${name}`, {
+    method: 'POST', headers, body: JSON.stringify(args)
+  });
+
+  let firstError = '';
+  if (deviceId) {
+    const r = await rpc('record_pulse', { p_date: date, p_device: deviceId, p_streak: streak });
+    if (r.ok) return json({ ok: true, method: 'record_pulse', count: await r.json() });
+    firstError = await r.text();
   }
 
-  const headers = {
-    'apikey': supabaseKey,
-    'Authorization': `Bearer ${supabaseKey}`,
-    'Content-Type': 'application/json',
-    'Prefer': 'return=minimal',
-  };
-
-  const today = getWATDate();
-
-  // Upsert daily pulse counter using RPC
-  await fetch(`${supabaseUrl}/rest/v1/rpc/increment_pulse_usage`, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({ p_date: today }),
-  });
-
-  return new Response(JSON.stringify({ ok: true }), {
-    headers: { 'Content-Type': 'application/json', ...cors }
-  });
+  // Fallback: daily total only (no device tracking)
+  const r2 = await rpc('increment_pulse_usage', { p_date: date });
+  if (r2.ok) return json({ ok: true, method: 'increment_pulse_usage', warning: firstError || undefined });
+  return json({ ok: false, error: await r2.text(), firstError }, 500);
 }

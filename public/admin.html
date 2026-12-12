@@ -364,4 +364,88 @@ function renderDashboard(data) {
   ].map(([n, l]) => `<div class="streak-stat"><div class="streak-stat-num">${n}</div><div class="streak-stat-label">${l}</div></div>`).join('');
   document.getElementById('pulse-streak-stats').innerHTML = `
     <div class="streak-stat">
-      <div class="streak-stat-num">${(pulseTotal || 0).toLocaleString()}
+      <div class="streak-stat-num">${(pulseTotal || 0).toLocaleString()}</div>
+      <div class="streak-stat-label">Total check-ins</div>
+    </div>
+    <div class="streak-stat">
+      <div class="streak-stat-num">${pulseMonthEntries.length}</div>
+      <div class="streak-stat-label">Active months</div>
+    </div>
+    <div class="streak-stat">
+      <div class="streak-stat-num">${pulseMonthEntries.length > 0 ? Math.round(pulseTotal / pulseMonthEntries.length) : 0}</div>
+      <div class="streak-stat-label">Avg per month</div>
+    </div>
+  `;
+
+  const maxPulse = Math.max(...pulseMonthEntries.map(e => e[1]), 1);
+  document.getElementById('pulse-monthly-body').innerHTML = pulseMonthEntries.length === 0
+    ? '<tr><td colspan="3" class="empty">No daily pulse data yet.</td></tr>'
+    : pulseMonthEntries.map(([month, count]) => `
+      <tr>
+        <td><strong>${formatMonth(month)}</strong></td>
+        <td><span class="badge badge-purple">${count}</span></td>
+        <td><span class="month-bar" style="width:${Math.round((count/maxPulse)*120)}px"></span></td>
+      </tr>`).join('');
+
+  // Domain scores
+  document.getElementById('domain-grid').innerHTML = total === 0
+    ? '<div class="empty">No assessments completed yet.</div>'
+    : Object.entries(DOMAIN_META).map(([id, meta]) => {
+        const sc = averages[id] || 0; const col = getScoreColor(sc);
+        return `<div class="domain-row">
+          <div class="domain-row-top">
+            <div class="domain-name">${meta.label}</div>
+            <div class="domain-score" style="color:${col}">${sc}/100</div>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:${sc}%;background:${col}"></div></div>
+          <div class="score-tag" style="color:${col}">${getScoreLabel(sc)}</div>
+        </div>`;
+      }).join('');
+
+  // Assessment monthly
+  const maxMonth = Math.max(...monthEntries.map(e => e[1]), 1);
+  document.getElementById('assessment-monthly-body').innerHTML = monthEntries.length === 0
+    ? '<tr><td colspan="3" class="empty">No monthly data yet.</td></tr>'
+    : monthEntries.map(([month, count]) => `
+      <tr>
+        <td><strong>${formatMonth(month)}</strong></td>
+        <td><span class="badge badge-green">${count}</span></td>
+        <td><span class="month-bar" style="width:${Math.round((count/maxMonth)*120)}px"></span></td>
+      </tr>`).join('');
+}
+
+function exportCSV() {
+  if (!statsData) return;
+  const { total, averages, monthly, pulseTotal, pulseMonthly } = statsData;
+  const rows = [
+    ['LifePulse NG — Impact Report'],
+    ['Generated', new Date().toLocaleString('en-NG')],
+    [],
+    ['OVERVIEW'],
+    ['Total Daily Pulse Check-ins', pulseTotal || 0],
+    ['Total Full Assessments', total],
+    [],
+    ['DOMAIN AVERAGES'],
+    ['Domain', 'Average Score (/100)', 'Status'],
+    ...Object.entries(DOMAIN_META).map(([id, meta]) => [meta.label, averages[id] || 0, averages[id] >= 75 ? 'Strong' : averages[id] >= 50 ? 'Moderate' : 'Needs attention']),
+    [],
+    ['DAILY PULSE — MONTHLY'],
+    ['Month', 'Check-ins'],
+    ...Object.entries(pulseMonthly || {}).sort().map(([m, c]) => [formatMonth(m), c]),
+    [],
+    ['ASSESSMENTS — MONTHLY'],
+    ['Month', 'Assessments'],
+    ...Object.entries(monthly || {}).sort().map(([m, c]) => [formatMonth(m), c])
+  ];
+  const csv = rows.map(r => r.join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'lifepulse-report-' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click(); URL.revokeObjectURL(url);
+}
+
+document.addEventListener('DOMContentLoaded', () => {});
+</script>
+</body>
+</html>

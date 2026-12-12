@@ -1,4 +1,4 @@
-export const onfig = { runtime: 'edge' };
+export const config = { runtime: 'edge' };
 
 function dayKey(resetHour, offset = 0) {
   const d = new Date(Date.now() + 3600000);
